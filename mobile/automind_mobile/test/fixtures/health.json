@@ -1,0 +1,21 @@
+{
+  "anomaly_model": {
+    "available": true,
+    "dataset": "synthetic simulator data (not recorded vehicle telemetry)",
+    "scope": "The model covers a running, warm engine only (rpm > 0 and coolant >= 75 °C).",
+    "threshold": 0.0663,
+    "trained_at": "2026-10-26T11:03:20+00:00"
+  },
+  "assistant_mode": "retrieval_only",
+  "database": "ok",
+  "document_index": {
+    "built_at": "2026-10-26T11:05:57+00:00",
+    "chunks": 12,
+    "documents": [
+      "automind_demo_care_guide.pdf"
+    ],
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "ready": true
+  },
+  "status": "ok"
+}

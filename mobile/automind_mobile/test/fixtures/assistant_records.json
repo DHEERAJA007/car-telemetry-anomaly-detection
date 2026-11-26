@@ -1,0 +1,109 @@
+{
+  "answer": "Open alerts:\n- ml_anomaly [warning, ml, active]: unusual sensor pattern, flagged by envelope\n- high_coolant_temp [critical, rule, active]: coolant_temp_c = 118.5 °C (above 115 °C)\n\nLatest reading #2 at 2026-10-28T10:09:00.233665+00:00: speed 50 km/h, 1900 rpm, coolant 118.5 °C, tyres 33 psi, battery 14.1 V.\n\nFrom the maintenance log:\n- 2025-11-18, 30,150 km, Annual service: Engine oil and oil filter replaced. Air filter inspected. No faults found.",
+  "latest_telemetry": {
+    "anomaly_score": 0.0469,
+    "battery_voltage_v": 14.1,
+    "coolant_temp_c": 118.5,
+    "id": 2,
+    "rpm": 1900.0,
+    "scenario": "overheating",
+    "source": "simulator",
+    "speed_kmh": 50.0,
+    "timestamp": "2026-10-28T10:09:00.233665+00:00",
+    "tyre_pressure_psi": 33.0,
+    "vehicle_id": 1
+  },
+  "maintenance_records": [
+    {
+      "id": 1,
+      "notes": "Engine oil and oil filter replaced. Air filter inspected. No faults found.",
+      "odometer_km": 30150,
+      "service_date": "2025-11-18",
+      "service_type": "Annual service",
+      "technician": null,
+      "vehicle_id": 1
+    }
+  ],
+  "mode": "retrieval_only",
+  "notice": "Retrieval-only mode: no language model is configured, so this answer quotes retrieved document passages and stored records directly. It does not generate new reasoning or a diagnosis.",
+  "open_alerts": [
+    {
+      "acknowledged_at": null,
+      "alert_type": "ml_anomaly",
+      "evidence": {
+        "anomaly_score": 0.0469,
+        "envelope_violations": [
+          {
+            "feature": "coolant_temp_c",
+            "normal_max": 101.24,
+            "normal_min": 78.3,
+            "value": 118.5
+          }
+        ],
+        "flagged_by": [
+          "envelope"
+        ],
+        "note": "ML flags unusual sensor patterns relative to normal training data. It is not a diagnosis of a specific fault.",
+        "threshold": 0.0663,
+        "top_deviations": [
+          {
+            "feature": "coolant_temp_c",
+            "normal_mean": 89.99,
+            "value": 118.5,
+            "z_score": 9.29
+          },
+          {
+            "feature": "rpm_per_kmh",
+            "normal_mean": 62.15,
+            "value": 34.55,
+            "z_score": -0.53
+          },
+          {
+            "feature": "battery_voltage_v",
+            "normal_mean": 14.0,
+            "value": 14.1,
+            "z_score": 0.41
+          }
+        ]
+      },
+      "id": 2,
+      "origin": "ml",
+      "resolved_at": null,
+      "severity": "warning",
+      "source_telemetry_id": 2,
+      "status": "active",
+      "timestamp": "2026-10-28T10:09:00.249940+00:00",
+      "vehicle_id": 1
+    },
+    {
+      "acknowledged_at": null,
+      "alert_type": "high_coolant_temp",
+      "evidence": {
+        "condition": "above 115 °C",
+        "critical_threshold": 115.0,
+        "field": "coolant_temp_c",
+        "unit": "°C",
+        "value": 118.5,
+        "warning_threshold": 105.0
+      },
+      "id": 1,
+      "origin": "rule",
+      "resolved_at": null,
+      "severity": "critical",
+      "source_telemetry_id": 2,
+      "status": "active",
+      "timestamp": "2026-10-28T10:09:00.239497+00:00",
+      "vehicle_id": 1
+    }
+  ],
+  "question": "When was the last oil service and is there an alert right now?",
+  "retrieval": {
+    "below_threshold": 4,
+    "min_score": 0.35,
+    "top_k": 4
+  },
+  "sources": [],
+  "sufficient_evidence": true,
+  "vehicle_code": "AUTO-001",
+  "warnings": []
+}

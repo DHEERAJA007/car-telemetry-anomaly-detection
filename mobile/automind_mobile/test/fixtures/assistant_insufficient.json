@@ -1,0 +1,17 @@
+{
+  "answer": "I could not find enough evidence in the indexed documents or the vehicle records to answer that reliably. Try rephrasing the question, or add the relevant manual to data/manuals and re-run the ingestion.",
+  "latest_telemetry": null,
+  "maintenance_records": [],
+  "mode": "insufficient_evidence",
+  "open_alerts": [],
+  "question": "Who won the football world cup in 1966?",
+  "retrieval": {
+    "below_threshold": 4,
+    "min_score": 0.35,
+    "top_k": 4
+  },
+  "sources": [],
+  "sufficient_evidence": false,
+  "vehicle_code": "AUTO-001",
+  "warnings": []
+}

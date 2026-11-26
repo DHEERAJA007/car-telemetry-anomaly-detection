@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<!--
+  AutoMind AI — Dashboard
+  Standalone page (inline CSS and JavaScript). Opens straight from disk; with the
+  backend running (python app.py in backend/) it loads live data, either from disk
+  or at http://127.0.0.1:5000/dashboard.html.
+  External: Tailwind, Google Fonts, Chart.js load from CDNs (internet needed).
+-->
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>AutoMind AI — Dashboard</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+
+/* Assistant answers keep the line breaks the backend sends. */
+.answer-text { white-space: pre-wrap; }
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-tertiary-container":"#8fffc2","on-tertiary-fixed":"#002112","on-primary-container":"#ffe3de","secondary":"#e9c178","primary":"#ffb4a8","primary-container":"#d40000","background":"#121315","inverse-surface":"#e3e2e4","on-secondary-container":"#d6b068","surface-variant":"#343537","inverse-primary":"#c00000","secondary-container":"#5d4202","on-surface-variant":"#e8bcb5","on-background":"#e3e2e4","on-surface":"#e3e2e4","surface-bright":"#38393b","surface-dim":"#121315","on-primary-fixed":"#410000","on-primary-fixed-variant":"#930000","surface-container-high":"#292a2c","surface-container-low":"#1b1c1e","error":"#ffb4ab","tertiary-fixed":"#79fbb8","surface-container-lowest":"#0d0e10","secondary-fixed":"#ffdea5","inverse-on-surface":"#303032","surface-container":"#1f2022","on-tertiary-fixed-variant":"#005233","surface":"#121315","primary-fixed":"#ffdad4","outline":"#af8781","on-secondary":"#412d00","surface-tint":"#ffb4a8","error-container":"#93000a","on-primary":"#690000","secondary-fixed-dim":"#e9c178","primary-fixed-dim":"#ffb4a8","on-tertiary":"#003822","surface-container-highest":"#343537","tertiary-container":"#00784d","outline-variant":"#5e3f3a","tertiary-fixed-dim":"#5bde9e","on-error-container":"#ffdad6","tertiary":"#5bde9e","on-error":"#690005","on-secondary-fixed-variant":"#5d4202","on-secondary-fixed":"#271900"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{margin:"1rem","space-lg":"1.25rem","margin-desktop":"2rem","space-xl":"2rem","space-sm":"0.5rem","space-xs":"0.25rem",gutter:"1rem","space-md":"0.75rem","gutter-desktop":"1.5rem"},fontFamily:{"body-lg":["Inter"],"headline-lg-mobile":["Space Grotesk"],"metric-display":["JetBrains Mono"],"label-code":["JetBrains Mono"],"headline-lg":["Space Grotesk"],"body-sm":["Inter"],"headline-xl-mobile":["Space Grotesk"],"label-micro":["JetBrains Mono"],"headline-sm":["Space Grotesk"],"headline-xl":["Space Grotesk"],"telemetry-data":["JetBrains Mono"],"title-md":["Inter"]},fontSize:{"body-lg":["1rem",{lineHeight:"1.5rem",letterSpacing:"0em",fontWeight:"400"}],"headline-lg-mobile":["1.5rem",{lineHeight:"1.75rem",letterSpacing:"-0.01em",fontWeight:"600"}],"metric-display":["2.25rem",{lineHeight:"2.5rem",letterSpacing:"-0.02em",fontWeight:"700"}],"label-code":["0.75rem",{lineHeight:"1rem",letterSpacing:"0.08em",fontWeight:"600"}],"headline-lg":["2rem",{lineHeight:"2.25rem",letterSpacing:"-0.02em",fontWeight:"600"}],"body-sm":["0.875rem",{lineHeight:"1.25rem",letterSpacing:"0.01em",fontWeight:"400"}],"headline-xl-mobile":["2rem",{lineHeight:"2.25rem",letterSpacing:"-0.02em",fontWeight:"700"}],"label-micro":["0.625rem",{lineHeight:"0.75rem",letterSpacing:"0.1em",fontWeight:"500"}],"headline-sm":["1.25rem",{lineHeight:"1.5rem",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl":["3rem",{lineHeight:"3.25rem",letterSpacing:"-0.03em",fontWeight:"700"}],"telemetry-data":["0.875rem",{lineHeight:"1.125rem",letterSpacing:"-0.01em",fontWeight:"500"}],"title-md":["1rem",{lineHeight:"1.375rem",letterSpacing:"0em",fontWeight:"600"}]}}}};</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+</head>
+
+<body class="bg-background font-body-sm text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container">
+<aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant/30 z-50 flex flex-col justify-between">
+  <div class="flex flex-col">
+    <div class="h-16 px-space-md border-b border-outline-variant/30 flex items-center gap-space-sm bg-surface-container-lowest">
+      <img alt="AutoMind AI Shield Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1U283rtity7mL_ZjxOUeyZB7lx4axtkaT0J_DWbl9WDcLmDdTbUmVCkxmZION0sZuoLpYe8ml_nYoAspJxqWzdfXqXs5oAv7RnMf6IbMEEVs9BihVoQDvEVbhl8O19QQNQx_61eAbC9Cir7g-Kg2jVLMbcFX0G2wIdpAsHLsObrhCFtnj1yiWxg6xGbe66jB7rrQ2D4l2Jqh7QhrLiAaO8OLno-0Gyoe0qU19FneNGgDBL9gyheMNWQgy8"/>
+      <div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface leading-none">AutoMind AI</span><span class="font-label-micro text-label-micro uppercase tracking-widest text-secondary pt-0.5">Vehicle Telemetry</span></div>
+    </div>
+    <div class="px-space-md py-space-sm">
+      <div class="font-label-micro text-label-micro uppercase tracking-widest text-outline mb-space-xs px-space-xs">Navigation</div>
+      <nav class="flex flex-col gap-space-xs">
+        <a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-space-xs rounded transition-colors bg-primary-container text-on-primary-container font-headline-sm" href="dashboard.html"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">Overview</span></a>
+        <a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" href="simulator.html"><span class="material-symbols-outlined text-[18px]">tune</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">Vehicle Simulator</span></a>
+        <a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" href="history.html"><span class="material-symbols-outlined text-[18px]">notifications_active</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">History &amp; Alerts</span></a>
+        <a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" href="dashboard.html#assistant"><span class="material-symbols-outlined text-[18px]">neurology</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">AI Assistant</span></a>
+      </nav>
+    </div>
+  </div>
+  <div class="p-space-md border-t border-outline-variant/30 bg-surface-container-lowest">
+    <div class="flex items-center justify-between font-label-micro text-label-micro text-outline"><span class="uppercase tracking-wider">Backend: Flask + SQLite</span><span class="flex items-center gap-1 text-outline" id="sidebar-conn"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span>CHECKING</span></div>
+    <div class="mt-space-xs font-label-micro text-label-micro text-outline-variant">AutoMind AI v1.0</div>
+  </div>
+</aside>
+<div class="pl-64">
+  <header class="fixed top-0 left-64 right-0 h-16 bg-surface-container border-b border-outline-variant/30 z-40 px-space-md flex items-center justify-between backdrop-blur-md">
+    <div class="flex items-center gap-space-md">
+      <img alt="AutoMind AI Shield Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1U283rtity7mL_ZjxOUeyZB7lx4axtkaT0J_DWbl9WDcLmDdTbUmVCkxmZION0sZuoLpYe8ml_nYoAspJxqWzdfXqXs5oAv7RnMf6IbMEEVs9BihVoQDvEVbhl8O19QQNQx_61eAbC9Cir7g-Kg2jVLMbcFX0G2wIdpAsHLsObrhCFtnj1yiWxg6xGbe66jB7rrQ2D4l2Jqh7QhrLiAaO8OLno-0Gyoe0qU19FneNGgDBL9gyheMNWQgy8"/>
+      <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container-high border border-outline-variant/40"><span class="material-symbols-outlined text-secondary text-[16px]">sports_score</span><div class="flex flex-col"><span class="font-label-code text-label-code text-on-surface font-bold uppercase leading-none">AUTO-001 (Virtual Vehicle)</span><span class="font-label-micro text-label-micro text-outline tracking-wider">SIMULATED TELEMETRY</span></div></div>
+      <div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-secondary-container/40 border border-secondary text-secondary"><span class="material-symbols-outlined text-[14px]">bolt</span><span class="font-label-code text-label-code font-bold uppercase tracking-wider">VIRTUAL MODE</span></div>
+    </div>
+    <div class="flex items-center gap-space-md">
+      <div class="flex items-center gap-2 px-space-sm py-1 rounded bg-surface-container-low border border-outline-variant/40 font-label-code text-label-code">
+        <span class="w-2 h-2 rounded-full bg-outline" id="api-dot"></span><span class="text-outline tracking-wide uppercase" id="api-text">CONNECTING…</span><span class="text-outline-variant">|</span><span class="text-outline tracking-normal" id="db-text">SQLITE —</span><span class="text-secondary font-telemetry-data text-telemetry-data" id="api-latency">—</span>
+      </div>
+      <div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-surface-container-lowest border border-outline-variant/30 text-on-surface font-metric-display text-telemetry-data"><span class="material-symbols-outlined text-[16px] text-outline">schedule</span><span id="header-clock">--:--:-- UTC</span></div>
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
+    </div>
+  </header>
+  <main class="w-full pt-16 bg-background px-space-md py-space-md min-h-screen">
+
+<div class="flex flex-col w-full gap-space-lg">
+<section class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-container p-space-md rounded shadow-sm">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-outline font-label-micro uppercase tracking-widest">
+<span>AutoMind AI</span><span>/</span><span class="text-secondary font-label-code">VEHICLE AUTO-001</span><span>/</span><span>Live Overview</span>
+</div>
+<div class="flex items-baseline gap-space-md flex-wrap">
+<h1 class="font-headline-lg text-headline-lg uppercase text-on-surface tracking-tight">Vehicle Overview</h1>
+<span class="font-label-code text-label-code text-outline">AUTO-REFRESH 2S</span>
+</div>
+<div class="flex items-center gap-space-sm font-label-micro text-label-micro text-outline-variant">
+<span class="material-symbols-outlined text-[14px]">sync</span><span>LAST READING:</span>
+<span class="text-on-surface font-telemetry-data text-telemetry-data" id="d-last-sync">—</span>
+<span class="text-outline">|</span>
+<span>STORED READINGS: <span class="text-tertiary font-telemetry-data" id="d-count">—</span></span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="flex items-center gap-2 px-space-sm py-1.5 rounded bg-surface-container-low shadow-inner">
+<span class="w-2.5 h-2.5 rounded-full bg-outline" id="d-status-dot"></span>
+<span class="font-label-code text-label-code text-outline uppercase font-bold tracking-wide" id="d-status">STATUS: LOADING</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1.5 rounded bg-secondary-container/40 text-secondary">
+<span class="material-symbols-outlined text-[14px]">warning</span><span class="font-label-code text-label-code font-bold uppercase tracking-wider">SIMULATED DATA</span>
+</div>
+<button class="px-space-sm py-1.5 bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-code text-label-code uppercase tracking-wider rounded transition-colors flex items-center gap-1" onclick="exportCsv()">
+<span class="material-symbols-outlined text-[15px]">file_download</span> Export CSV
+</button>
+</div>
+</section>
+<section class="hidden bg-surface-container-low p-space-md rounded flex items-center justify-between gap-space-md" id="d-empty">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[28px]">sensors_off</span>
+<div class="flex flex-col"><span class="font-headline-sm text-body-sm uppercase text-on-surface">No telemetry stored yet</span><span class="font-label-micro text-label-micro text-outline">Open the simulator and send a reading, or run: python -m flask --app app simulate --scenario normal_city --count 10</span></div>
+</div>
+<a class="px-space-md py-1.5 bg-primary-container text-on-primary-container rounded font-headline-sm text-body-sm uppercase tracking-wider" href="simulator.html">Open Simulator</a>
+</section>
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-md">
+<div class="flex flex-col justify-between bg-surface-container p-space-md rounded shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-primary-container"></div>
+<div class="flex items-center justify-between"><span class="font-label-code text-label-code text-outline uppercase font-semibold">VEHICLE SPEED</span><span class="flex items-center gap-1 font-label-micro text-label-micro text-tertiary"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>LIVE</span></div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-1"><span class="font-metric-display text-metric-display text-on-surface leading-none tracking-tight" id="d-speed">—</span><span class="font-label-code text-label-code text-outline">KM/H</span></div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-micro text-label-micro text-outline bg-surface-container-lowest px-1 rounded flex items-center font-bold" id="d-speed-delta">—</span>
+<span class="font-label-micro text-label-micro text-outline tracking-wider" id="d-speed-peak">PEAK: —</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded">
+<div class="flex justify-between font-label-micro text-label-micro text-outline mb-1"><span>0 KM/H</span><span>MAX 250 KM/H</span></div>
+<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden"><div class="bg-primary-container h-full rounded-full transition-all" id="d-speed-bar" style="width: 0%"></div></div>
+</div>
+</div>
+<div class="flex flex-col justify-between bg-surface-container p-space-md rounded shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-secondary"></div>
+<div class="flex items-center justify-between"><span class="font-label-code text-label-code text-outline uppercase font-semibold">ENGINE RPM</span><span class="font-label-micro text-label-micro text-secondary font-bold" id="d-rpm-limit">RULE 6,000</span></div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-1"><span class="font-metric-display text-metric-display text-on-surface leading-none tracking-tight" id="d-rpm">—</span><span class="font-label-code text-label-code text-outline">RPM</span></div>
+<div class="flex items-center gap-2 mt-1"><span class="font-label-micro text-label-micro text-outline" id="d-rpm-ratio">RPM PER KM/H: —</span></div>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded">
+<div class="flex justify-between font-label-micro text-label-micro text-outline mb-1"><span>0</span><span>8K</span></div>
+<div class="grid grid-cols-12 gap-0.5 h-2" id="d-rpm-bar"></div>
+</div>
+</div>
+<div class="flex flex-col justify-between bg-surface-container p-space-md rounded shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-tertiary"></div>
+<div class="flex items-center justify-between"><span class="font-label-code text-label-code text-outline uppercase font-semibold">COOLANT TEMP</span><span class="font-label-micro text-label-micro text-outline font-bold" id="d-coolant-status">—</span></div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-1"><span class="font-metric-display text-metric-display text-on-surface leading-none tracking-tight" id="d-coolant">—</span><span class="font-label-code text-label-code text-outline">°C</span></div>
+<div class="flex items-center justify-between mt-1 text-outline font-label-micro text-label-micro"><span>NORMAL: 85°C–100°C</span><span class="text-secondary font-semibold" id="d-coolant-warn">WARN: 105°C</span></div>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded flex items-center justify-between"><span class="font-label-micro text-label-micro text-outline">CRITICAL AT</span><span class="font-telemetry-data text-telemetry-data text-on-surface" id="d-coolant-crit">115°C</span></div>
+</div>
+<div class="flex flex-col justify-between bg-surface-container p-space-md rounded shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-outline-variant"></div>
+<div class="flex items-center justify-between"><span class="font-label-code text-label-code text-outline uppercase font-semibold">TYRE PRESSURE</span><span class="font-label-micro text-label-micro text-secondary font-bold">LOWEST WHEEL</span></div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-1"><span class="font-metric-display text-metric-display text-on-surface leading-none tracking-tight" id="d-tyre">—</span><span class="font-label-code text-label-code text-outline">BAR</span></div>
+<div class="flex items-center justify-between mt-1 font-label-micro text-label-micro text-outline"><span id="d-tyre-psi">— PSI</span><span id="d-tyre-rule">WARN &lt; 28 PSI</span></div>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded flex justify-between font-label-micro text-label-micro text-outline"><span>TARGET: 2.28 BAR (33 PSI)</span><span class="text-outline" id="d-tyre-status">—</span></div>
+</div>
+<div class="flex flex-col justify-between bg-surface-container p-space-md rounded shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 right-0 h-1 bg-primary-container"></div>
+<div class="flex items-center justify-between"><span class="font-label-code text-label-code text-outline uppercase font-semibold">BATTERY VOLTAGE</span><span class="font-label-micro text-label-micro text-outline" id="d-battery-status">—</span></div>
+<div class="my-space-sm">
+<div class="flex items-baseline gap-1"><span class="font-headline-lg text-headline-lg font-metric-display text-on-surface leading-none" id="d-battery">—</span><span class="text-outline font-label-code text-label-code">V (12V SYSTEM)</span></div>
+<div class="flex items-center justify-between mt-2 text-outline font-label-micro text-label-micro"><span>RUNNING: 13.5–14.5 V</span><span>OFF: 12.4–12.7 V</span></div>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded">
+<div class="flex justify-between font-label-micro text-label-micro text-outline mb-1"><span>10 V</span><span>16 V</span></div>
+<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden"><div class="bg-tertiary h-full rounded-full transition-all" id="d-battery-bar" style="width: 0%"></div></div>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md">
+<div class="xl:col-span-8 flex flex-col bg-surface-container p-space-md rounded shadow-sm">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-space-sm mb-space-sm gap-2">
+<div>
+<h2 class="font-headline-sm text-headline-sm uppercase tracking-wide text-on-surface">Telemetry Chart (Speed / RPM / Coolant)</h2>
+<span class="font-label-micro text-label-micro text-outline">STORED READINGS · WINDOW ENDS AT THE LATEST READING</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-lowest p-1 rounded font-label-code text-label-code" id="d-window-pills">
+<button class="px-2 py-1 rounded text-outline hover:text-on-surface transition-colors" data-window="10">10S</button>
+<button class="px-2 py-1 rounded text-outline hover:text-on-surface transition-colors" data-window="30">30S</button>
+<button class="px-2 py-1 rounded text-outline hover:text-on-surface transition-colors" data-window="60">60S</button>
+<button class="px-2 py-1 rounded text-outline hover:text-on-surface transition-colors" data-window="300">5M</button>
+<button class="px-2 py-1 rounded text-outline hover:text-on-surface transition-colors" data-window="0">ALL</button>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded relative flex-1 min-h-[340px]">
+<canvas class="w-full h-full" id="telemetryChart"></canvas>
+<div class="hidden absolute inset-0 flex items-center justify-center font-label-code text-label-code text-outline" id="d-chart-empty">No readings in this window</div>
+</div>
+<div class="flex flex-wrap items-center justify-between pt-space-sm mt-space-xs font-label-micro text-label-micro text-outline">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-primary-container"></span><strong class="text-on-surface">SPEED (km/h)</strong></span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-secondary"></span><strong class="text-on-surface">ENGINE RPM (x100)</strong></span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-tertiary"></span><strong class="text-on-surface">COOLANT (°C)</strong></span>
+</div>
+<div class="flex items-center gap-2"><span id="d-chart-points">0 POINTS</span><span class="text-on-surface font-telemetry-data">SOURCE: /api/vehicles/AUTO-001/telemetry</span></div>
+</div>
+</div>
+<div class="xl:col-span-4 flex flex-col gap-space-md">
+<div class="bg-surface-container p-space-md rounded shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2"><span class="material-symbols-outlined text-primary text-[20px]">warning</span><h3 class="font-headline-sm text-headline-sm uppercase text-on-surface">Recent Alerts</h3></div>
+<a class="font-label-code text-label-code text-secondary hover:underline flex items-center gap-0.5" href="history.html">View All <span class="material-symbols-outlined text-[14px]">arrow_forward</span></a>
+</div>
+<div class="flex flex-col gap-2" id="d-alerts">
+<div class="font-label-code text-label-code text-outline">Loading…</div>
+</div>
+</div>
+<div class="bg-surface-container p-space-md rounded shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2"><span class="material-symbols-outlined text-secondary text-[20px]">build_circle</span><h3 class="font-headline-sm text-headline-sm uppercase text-on-surface">Service History</h3></div>
+<a class="font-label-micro text-label-micro text-secondary hover:underline" href="history.html#maintenance">VIEW LOG</a>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded" id="d-service">
+<span class="font-label-code text-label-code text-outline">Loading…</span>
+</div>
+</div>
+<div class="bg-surface-container p-space-md rounded shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2"><span class="material-symbols-outlined text-tertiary text-[20px]">analytics</span><h3 class="font-headline-sm text-headline-sm uppercase text-on-surface">ML Anomaly Detection</h3></div>
+<span class="font-label-micro text-label-micro text-tertiary font-bold">ISOLATION FOREST + ENVELOPE</span>
+</div>
+<div class="bg-surface-container-lowest p-space-sm rounded flex items-center gap-space-md">
+<div class="flex flex-col"><span class="font-metric-display text-metric-display text-outline leading-none" id="d-ml-score">—</span><span class="font-label-micro text-label-micro text-outline" id="d-ml-threshold">PATTERN SCORE</span></div>
+<div class="flex flex-col flex-1">
+<span class="font-label-code text-label-code text-outline font-bold" id="d-ml-verdict">NO DATA</span>
+<div class="w-full bg-surface-variant h-2 rounded mt-1 overflow-hidden relative">
+<div class="bg-tertiary h-2 rounded transition-all" id="d-ml-bar" style="width: 0%"></div>
+<div class="absolute top-0 bottom-0 w-0.5 bg-secondary" id="d-ml-marker" style="left: 50%"></div>
+</div>
+<span class="font-label-micro text-label-micro text-outline mt-1" id="d-ml-detail">—</span>
+</div>
+</div>
+<div class="bg-surface-container-low p-2 rounded text-outline font-label-micro text-label-micro leading-normal">
+<span class="text-secondary font-bold">Note:</span> The model flags readings that are unusual compared with normal driving (yellow line = threshold). It does not diagnose a specific fault.
+</div>
+</div>
+</div>
+</div>
+<section class="-mt-2 pt-space-md bg-surface-container p-space-md rounded shadow-sm" id="assistant">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-xs pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded bg-primary-container flex items-center justify-center text-on-primary-container"><span class="material-symbols-outlined text-[24px]">neurology</span></div>
+<div>
+<h2 class="font-headline-lg text-headline-sm uppercase text-on-surface">AI Diagnostic Assistant</h2>
+<p class="font-body-sm text-body-sm text-outline">Answers from indexed technical documents and this vehicle's records, with citations</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-1.5 px-space-sm py-1 bg-surface-container-lowest rounded font-label-code text-label-code text-outline"><span class="w-2 h-2 rounded-full bg-outline" id="d-rag-dot"></span><span id="d-rag-status">RAG DOCS: CHECKING</span></div>
+<div class="px-space-sm py-1 bg-surface-container-lowest rounded font-label-code text-label-code text-secondary" id="d-mode">MODE: —</div>
+</div>
+</div>
+<div class="flex items-center gap-2 flex-wrap mb-space-md">
+<span class="font-label-micro text-label-micro text-outline uppercase font-bold">Quick Questions:</span>
+
+<button class="px-space-sm py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-code text-label-code transition-colors" onclick="askQuestion(&#34;Why is there an alert right now?&#34;)">Why is there an alert right now?</button>
+
+<button class="px-space-sm py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-code text-label-code transition-colors" onclick="askQuestion(&#34;What should I do if the coolant temperature is too high?&#34;)">What should I do if the coolant temperature is too high?</button>
+
+<button class="px-space-sm py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-code text-label-code transition-colors" onclick="askQuestion(&#34;When was the last service?&#34;)">When was the last service?</button>
+
+<button class="px-space-sm py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-code text-label-code transition-colors" onclick="askQuestion(&#34;What should the battery voltage be when the engine is running?&#34;)">What should the battery voltage be when the engine is running?</button>
+
+<button class="px-space-sm py-1 rounded bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-code text-label-code transition-colors" onclick="askQuestion(&#34;How often should I rotate the tyres?&#34;)">How often should I rotate the tyres?</button>
+
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded flex flex-col gap-space-md max-h-[460px] overflow-y-auto" id="chat">
+<div class="flex flex-col self-start max-w-3xl bg-surface-container p-space-md rounded">
+<div class="flex items-center gap-1.5 font-label-micro text-label-micro text-outline mb-space-xs"><span class="w-2 h-2 rounded-full bg-primary-container"></span><span class="font-bold text-primary font-label-code">AUTOMIND ASSISTANT</span></div>
+<p class="font-body-sm text-body-sm text-on-surface">Ask about an alert, a sensor reading or a maintenance step. Answers quote the indexed documents with page numbers, and service history comes straight from the database. If there isn't enough evidence, I'll say so.</p>
+</div>
+<div class="hidden flex items-center gap-space-sm p-space-sm bg-surface-container-low rounded max-w-sm" id="loadingBubble">
+<svg class="animate-spin h-5 w-5 text-primary-container" fill="none" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path></svg>
+<span class="font-label-code text-label-code text-outline animate-pulse">SEARCHING DOCS &amp; RECORDS...</span>
+</div>
+</div>
+<form class="mt-space-sm flex flex-col sm:flex-row gap-2" onsubmit="event.preventDefault(); handleUserSubmit();">
+<div class="relative flex-1">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-outline"><span class="material-symbols-outlined text-[18px]">terminal</span></span>
+<input class="w-full bg-surface-container-lowest text-on-surface font-label-code text-label-code pl-10 pr-4 py-2.5 rounded focus:outline-none focus:ring-1 focus:ring-primary-container shadow-inner" id="queryInput" maxlength="500" placeholder="Ask a question about an alert, sensor reading, or maintenance step..." type="text"/>
+</div>
+<button class="px-space-lg py-2.5 bg-primary-container hover:bg-on-primary-fixed-variant text-on-surface font-headline-sm text-body-sm uppercase tracking-wider rounded transition-colors shadow flex items-center justify-center gap-2" id="askBtn" type="submit">
+<span class="material-symbols-outlined text-[18px]">send</span><span>Ask AI</span>
+</button>
+</form>
+</section>
+</div>
+
+  </main>
+</div>
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-surface-container-high text-on-surface px-space-md py-space-sm rounded-lg shadow-xl flex items-center gap-space-sm" id="toastNotification">
+  <span class="material-symbols-outlined text-tertiary" id="toastIcon">check_circle</span>
+  <div class="flex flex-col"><span class="font-headline-sm text-body-sm uppercase" id="toastTitle">Notification</span><span class="font-label-code text-label-code text-outline" id="toastMessage"></span></div>
+</div>
+<script>
+// Defaults match backend/config.py; replaced from GET /api/config when the backend is reachable.
+window.AUTOMIND = {
+  "model_threshold": 0.0663,
+  "rules": {
+    "engine_over_rev": {
+      "critical": 6800.0,
+      "direction": "above",
+      "field": "rpm",
+      "unit": "rpm",
+      "warning": 6000.0
+    },
+    "high_battery_voltage": {
+      "critical": 15.8,
+      "direction": "above",
+      "field": "battery_voltage_v",
+      "unit": "V",
+      "warning": 15.0
+    },
+    "high_coolant_temp": {
+      "critical": 115.0,
+      "direction": "above",
+      "field": "coolant_temp_c",
+      "unit": "\u00b0C",
+      "warning": 105.0
+    },
+    "low_battery_voltage": {
+      "critical": 11.5,
+      "direction": "below",
+      "field": "battery_voltage_v",
+      "unit": "V",
+      "warning": 12.0
+    },
+    "low_tyre_pressure": {
+      "critical": 22.0,
+      "direction": "below",
+      "field": "tyre_pressure_psi",
+      "unit": "psi",
+      "warning": 28.0
+    }
+  },
+  "vehicle_code": "AUTO-001"
+};
+</script>
+<script>
+// Shared client (identical in every page): API calls, formatting, header status.
+const AM = (() => {
+  const cfg = window.AUTOMIND;
+  cfg.online = false;
+  // Pages opened from disk (file://) talk to the local dev server.
+  const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+  const vehiclePath = () => `/api/vehicles/${encodeURIComponent(cfg.vehicle_code)}`;
+  const PSI_PER_BAR = 14.5038;
+
+  class ApiError extends Error {
+    constructor(message, status, data) {
+      super(message);
+      this.status = status;
+      this.data = data;
+    }
+  }
+
+  async function request(method, url, body) {
+    let res;
+    try {
+      res = await fetch(API_BASE + url, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      throw new ApiError(`Cannot reach the Flask backend${API_BASE ? ` at ${API_BASE}` : ""}.`, 0, null);
+    }
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* non-JSON body */ }
+    if (!res.ok) {
+      const details = data && data.details
+        ? Object.entries(data.details).map(([k, v]) => `${k} ${v}`).join("; ")
+        : null;
+      throw new ApiError(details || (data && (data.message || data.error)) || `HTTP ${res.status}`,
+                         res.status, data);
+    }
+    return data;
+  }
+
+  const api = {
+    config: () => request("GET", "/api/config"),
+    health: () => request("GET", "/api/health"),
+    vehicle: () => request("GET", vehiclePath()),
+    telemetry: (params = {}) => request("GET", `${vehiclePath()}/telemetry?${new URLSearchParams(params)}`),
+    postTelemetry: (reading) => request("POST", `${vehiclePath()}/telemetry`, reading),
+    alerts: (params = {}) => request("GET", `${vehiclePath()}/alerts?${new URLSearchParams(params)}`),
+    acknowledge: (id) => request("PATCH", `/api/alerts/${id}`, { status: "acknowledged" }),
+    maintenance: () => request("GET", `${vehiclePath()}/maintenance`),
+    addMaintenance: (record) => request("POST", `${vehiclePath()}/maintenance`, record),
+    ask: (question) => request("POST", "/api/assistant/query",
+                               { question, vehicle_code: cfg.vehicle_code }),
+  };
+
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const num = (value, digits = 0) => (value === null || value === undefined || Number.isNaN(value))
+    ? "—" : Number(value).toLocaleString(undefined, { minimumFractionDigits: digits,
+                                                      maximumFractionDigits: digits });
+
+  const time = (iso) => iso ? new Date(iso).toISOString().slice(11, 19) : "—";
+  const dateTime = (iso) => iso ? new Date(iso).toISOString().replace("T", " ").slice(0, 19) : "—";
+  const psiToBar = (psi) => psi / PSI_PER_BAR;
+  const barToPsi = (bar) => bar * PSI_PER_BAR;
+
+  const FIELD_LABELS = {
+    speed_kmh: "Speed", rpm: "Engine RPM", coolant_temp_c: "Coolant temp",
+    tyre_pressure_psi: "Tyre pressure", battery_voltage_v: "Battery voltage",
+    rpm_per_kmh: "RPM per km/h",
+  };
+
+  const ALERT_INFO = {
+    high_coolant_temp: { label: "High coolant temperature", icon: "device_thermostat",
+      action: "Reduce engine load: slow down and switch off the A/C. Above 115 °C stop safely and switch off the engine. Never open the coolant cap while hot.",
+      page: 1 },
+    low_tyre_pressure: { label: "Low tyre pressure", icon: "tire_repair",
+      action: "Check pressures cold and inflate to 33 psi. Below 22 psi drive slowly to a safe place and inspect the tyre or fit the spare.",
+      page: 2 },
+    low_battery_voltage: { label: "Low battery voltage", icon: "battery_alert",
+      action: "The battery may not be charging. Check the alternator belt, alternator and battery terminals.",
+      page: 3 },
+    high_battery_voltage: { label: "High battery voltage", icon: "battery_charging_full",
+      action: "Possible over-charging, usually a faulty voltage regulator. Have the charging system tested promptly.",
+      page: 3 },
+    engine_over_rev: { label: "Engine over-rev", icon: "speed",
+      action: "Change up a gear earlier. Sustained operation above 6,000 rpm increases engine wear.",
+      page: 4 },
+    ml_anomaly: { label: "Unusual sensor pattern (ML)", icon: "neurology",
+      action: "The combination of readings is unusual compared with normal driving. This is not a diagnosis: check the individual readings and any rule alerts.",
+      page: 6 },
+    engine_started: { label: "Engine started", icon: "power_settings_new",
+      action: "Ignition is on. Information only: no action needed.", page: null },
+    vehicle_moving: { label: "Car started moving", icon: "directions_car",
+      action: "The car is moving with the engine running. Information only: no action needed.", page: null },
+    engine_stopped: { label: "Engine stopped", icon: "power_off",
+      action: "Ignition is off. Information only: no action needed.", page: null },
+  };
+
+  const alertInfo = (type) => ALERT_INFO[type] || { label: type, icon: "warning", action: "", page: null };
+
+  function describeAlert(alert) {
+    const ev = alert.evidence || {};
+    if (alert.origin === "event") {
+      return { main: ev.description || alertInfo(alert.alert_type).label,
+               sub: `Vehicle event · ${FIELD_LABELS[ev.field] || ev.field} ${ev.condition || ""}` };
+    }
+    if (alert.origin === "ml") {
+      const top = (ev.envelope_violations && ev.envelope_violations[0]) || (ev.top_deviations && ev.top_deviations[0]);
+      const detail = top ? `${FIELD_LABELS[top.feature] || top.feature} ${num(top.value, 1)}` : "";
+      return {
+        main: `Unusual combination of readings${detail ? ` — ${detail}` : ""}`,
+        sub: `Score ${num(ev.anomaly_score, 3)} vs threshold ${num(ev.threshold, 3)} · flagged by ${(ev.flagged_by || []).join(" + ") || "model"}`,
+      };
+    }
+    let value = `${num(ev.value, 1)} ${ev.unit || ""}`;
+    if (ev.field === "tyre_pressure_psi") value += ` (${num(psiToBar(ev.value), 2)} bar)`;
+    return {
+      main: `${FIELD_LABELS[ev.field] || ev.field} ${value}`,
+      sub: `Rule: ${ev.condition || ""}${ev.escalated_from ? ` · escalated from ${ev.escalated_from}` : ""}`,
+    };
+  }
+
+  function downloadCsv(filename, rows) {
+    if (!rows.length) { toast("Nothing to export", "There are no rows to export yet.", "warning"); return; }
+    const columns = Object.keys(rows[0]);
+    const cell = (v) => {
+      const s = v === null || v === undefined ? "" : (typeof v === "object" ? JSON.stringify(v) : String(v));
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const csv = [columns.join(","), ...rows.map((r) => columns.map((c) => cell(r[c])).join(","))].join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  let toastTimer = null;
+  function toast(title, message, kind = "ok") {
+    const el = document.getElementById("toastNotification");
+    if (!el) return;
+    const icon = document.getElementById("toastIcon");
+    icon.textContent = kind === "error" ? "error" : kind === "warning" ? "warning" : "check_circle";
+    icon.className = `material-symbols-outlined ${kind === "error" ? "text-error" : kind === "warning" ? "text-secondary" : "text-tertiary"}`;
+    document.getElementById("toastTitle").textContent = title;
+    document.getElementById("toastMessage").textContent = message;
+    el.classList.remove("translate-y-20", "opacity-0", "pointer-events-none");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("translate-y-20", "opacity-0", "pointer-events-none"), 3500);
+  }
+
+  let lastHealth = null;
+  const healthListeners = [];
+
+  function setHeader(ok, text, db, latency) {
+    const dot = document.getElementById("api-dot");
+    const label = document.getElementById("api-text");
+    const color = ok ? "tertiary" : "error";
+    dot.className = `w-2 h-2 rounded-full bg-${color} ${ok ? "animate-pulse" : ""}`;
+    label.className = `text-${color} tracking-wide uppercase`;
+    label.textContent = text;
+    document.getElementById("db-text").textContent = db;
+    document.getElementById("api-latency").textContent = latency;
+    const side = document.getElementById("sidebar-conn");
+    side.className = `flex items-center gap-1 text-${color}`;
+    side.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-${color}"></span>${ok ? "CONNECTED" : "OFFLINE"}`;
+  }
+
+  async function pollHealth() {
+    const started = performance.now();
+    try {
+      const health = await api.health();
+      lastHealth = health;
+      setHeader(true, "FLASK API ONLINE", health.database === "ok" ? "SQLITE OK" : "SQLITE ERROR",
+                `${Math.round(performance.now() - started)}ms`);
+      showOfflineBanner(false);
+    } catch (err) {
+      lastHealth = err.data || null;
+      setHeader(false, err.status === 503 ? "API DEGRADED" : "API OFFLINE", "SQLITE —", "—");
+      if (!err.status) showOfflineBanner(true);
+    }
+    healthListeners.forEach((fn) => fn(lastHealth));
+  }
+
+  function showOfflineBanner(show) {
+    let banner = document.getElementById("offline-banner");
+    if (!show) { if (banner) banner.remove(); return; }
+    if (banner) return;
+    banner = document.createElement("div");
+    banner.id = "offline-banner";
+    banner.className = "mb-space-md p-space-sm rounded bg-secondary-container/40 border border-secondary text-secondary font-label-code text-label-code flex items-center gap-space-xs";
+    banner.innerHTML = `<span class="material-symbols-outlined text-[18px]">cloud_off</span><span>Backend not reachable${API_BASE ? ` at ${API_BASE}` : ""}. You are seeing the layout only. Start it from backend/ with <code class="text-on-surface">python app.py</code> and this page connects automatically.</span>`;
+    const main = document.querySelector("main");
+    if (main) main.insertBefore(banner, main.firstChild);
+  }
+
+  // Starts page code once the DOM is ready and /api/config has been tried (max 2.5 s).
+  const domReady = new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve));
+  const configLoaded = domReady.then(() => Promise.race([
+    api.config().then((remote) => {
+      cfg.vehicle_code = remote.vehicle_code;
+      cfg.model_threshold = remote.model_threshold;
+      Object.assign(cfg.rules, remote.rules); // in place: pages hold a reference
+      cfg.online = true;
+    }),
+    new Promise((resolve) => setTimeout(resolve, 2500)),
+  ]).catch(() => { /* offline: keep the defaults */ }));
+
+  function whenReady(fn) {
+    configLoaded.then(fn);
+  }
+
+  function onHealth(fn) {
+    healthListeners.push(fn);
+    if (lastHealth) fn(lastHealth);
+  }
+
+  function tickClock() {
+    const el = document.getElementById("header-clock");
+    if (el) el.textContent = `${new Date().toISOString().slice(11, 23)} UTC`;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    tickClock();
+    setInterval(tickClock, 100);
+    pollHealth();
+    setInterval(pollHealth, 10000);
+  });
+
+  return { cfg, api, ApiError, esc, num, time, dateTime, psiToBar, barToPsi, FIELD_LABELS,
+           alertInfo, describeAlert, downloadCsv, toast, onHealth, whenReady };
+})();
+</script>
+
+<script>
+const RULES = AM.cfg.rules;
+const $ = (id) => document.getElementById(id);
+const MAX_BUFFER = 1000;
+
+const state = {
+  readings: [],        // oldest-first telemetry buffer
+  lastId: null,
+  windowSeconds: 60,
+  chart: null,
+  overview: null,
+};
+
+async function refreshOverview() {
+  try {
+    const ov = await AM.api.vehicle();
+    state.overview = ov;
+    renderStatus(ov);
+    renderMetrics(ov.latest_telemetry);
+    renderMl(ov.latest_analysis);
+    $("d-empty").classList.toggle("hidden", !!ov.latest_telemetry);
+    $("d-count").textContent = AM.num(ov.telemetry_count);
+  } catch (err) {
+    $("d-status").textContent = "STATUS: BACKEND UNREACHABLE";
+    $("d-status").className = "font-label-code text-label-code text-error uppercase font-bold tracking-wide";
+    $("d-status-dot").className = "w-2.5 h-2.5 rounded-full bg-error";
+  }
+}
+
+async function refreshTelemetry() {
+  try {
+    const params = state.lastId === null ? { limit: 600 } : { limit: 600, after_id: state.lastId };
+    const res = await AM.api.telemetry(params);
+    if (res.items.length) {
+      state.readings.push(...res.items);
+      if (state.readings.length > MAX_BUFFER) state.readings.splice(0, state.readings.length - MAX_BUFFER);
+      state.lastId = res.items[res.items.length - 1].id;
+      updateChart();
+    }
+  } catch (_) { /* header already shows connection state */ }
+}
+
+async function refreshAlerts() {
+  const box = $("d-alerts");
+  try {
+    const res = await AM.api.alerts({ limit: 3 });
+    if (!res.items.length) {
+      box.innerHTML = '<div class="bg-surface-container-low p-space-sm rounded font-label-code text-label-code text-tertiary">No alerts recorded. All rule checks and the model are quiet.</div>';
+      return;
+    }
+    box.innerHTML = res.items.map(alertCard).join("");
+  } catch (err) {
+    box.innerHTML = `<div class="font-label-code text-label-code text-error">${AM.esc(err.message)}</div>`;
+  }
+}
+
+async function refreshService() {
+  const box = $("d-service");
+  try {
+    const res = await AM.api.maintenance();
+    box.innerHTML = serviceSummary(res.items);
+  } catch (err) {
+    box.innerHTML = `<span class="font-label-code text-label-code text-error">${AM.esc(err.message)}</span>`;
+  }
+}
+
+function renderStatus(ov) {
+  const latest = ov.latest_telemetry;
+  $("d-last-sync").textContent = latest ? `${AM.dateTime(latest.timestamp)} UTC` : "no readings yet";
+  const counts = ov.open_alert_counts;
+  let text = "STATUS: NORMAL", color = "tertiary";
+  if (!latest) { text = "STATUS: NO DATA"; color = "outline"; }
+  else if (counts.critical) { text = `STATUS: CRITICAL (${counts.critical})`; color = "error"; }
+  else if (counts.warning) { text = `STATUS: WARNING (${counts.warning})`; color = "secondary"; }
+  $("d-status").textContent = text;
+  $("d-status").className = `font-label-code text-label-code text-${color} uppercase font-bold tracking-wide`;
+  $("d-status-dot").className = `w-2.5 h-2.5 rounded-full bg-${color} ${color === "tertiary" ? "animate-ping" : ""}`;
+}
+
+function renderMetrics(t) {
+  if (!t) return;
+  const prev = state.readings.length > 1 ? state.readings[state.readings.length - 2] : null;
+
+  $("d-speed").textContent = Math.round(t.speed_kmh);
+  $("d-speed-bar").style.width = `${Math.min(100, (t.speed_kmh / 250) * 100)}%`;
+  const delta = prev && prev.id !== t.id ? t.speed_kmh - prev.speed_kmh : null;
+  const deltaEl = $("d-speed-delta");
+  if (delta === null) { deltaEl.textContent = "—"; deltaEl.className = "font-label-micro text-label-micro text-outline bg-surface-container-lowest px-1 rounded flex items-center font-bold"; }
+  else {
+    deltaEl.innerHTML = `<span class="material-symbols-outlined text-[12px]">${delta >= 0 ? "arrow_upward" : "arrow_downward"}</span>${delta >= 0 ? "+" : ""}${delta.toFixed(1)} km/h`;
+    deltaEl.className = `font-label-micro text-label-micro ${delta >= 0 ? "text-tertiary" : "text-secondary"} bg-surface-container-lowest px-1 rounded flex items-center font-bold`;
+  }
+  const windowed = windowReadings();
+  const peak = windowed.length ? Math.max(...windowed.map((r) => r.speed_kmh)) : t.speed_kmh;
+  $("d-speed-peak").textContent = `PEAK IN WINDOW: ${Math.round(peak)} KM/H`;
+
+  $("d-rpm").textContent = Math.round(t.rpm).toLocaleString();
+  $("d-rpm-ratio").textContent = t.speed_kmh > 0 ? `RPM PER KM/H: ${(t.rpm / t.speed_kmh).toFixed(1)}` : (t.rpm > 0 ? "STATIONARY, ENGINE RUNNING" : "ENGINE OFF");
+  const lit = Math.round((Math.min(t.rpm, 8000) / 8000) * 12);
+  const warnSeg = Math.round((RULES.engine_over_rev.warning / 8000) * 12);
+  $("d-rpm-bar").innerHTML = Array.from({ length: 12 }, (_, i) => {
+    const color = i >= lit ? "bg-surface-variant" : i >= warnSeg ? "bg-primary-container" : i >= warnSeg - 2 ? "bg-secondary" : "bg-tertiary";
+    return `<div class="${color} rounded-sm"></div>`;
+  }).join("");
+
+  const c = RULES.high_coolant_temp;
+  $("d-coolant").textContent = t.coolant_temp_c.toFixed(1);
+  setStatus("d-coolant-status", t.coolant_temp_c > c.critical ? ["CRITICAL", "error"]
+          : t.coolant_temp_c > c.warning ? ["WARNING", "secondary"]
+          : t.coolant_temp_c < 75 ? ["WARMING UP", "outline"] : ["NORMAL", "tertiary"]);
+
+  // The stored tyre value is the lowest wheel, in psi.
+  const tr = RULES.low_tyre_pressure;
+  $("d-tyre").textContent = AM.psiToBar(t.tyre_pressure_psi).toFixed(2);
+  $("d-tyre-psi").textContent = `${t.tyre_pressure_psi.toFixed(1)} PSI`;
+  setStatus("d-tyre-status", t.tyre_pressure_psi < tr.critical ? ["CRITICAL", "error"]
+          : t.tyre_pressure_psi < tr.warning ? ["LOW", "secondary"] : ["OK", "tertiary"]);
+
+  const lo = RULES.low_battery_voltage, hi = RULES.high_battery_voltage, v = t.battery_voltage_v;
+  $("d-battery").textContent = `${v.toFixed(2)}`;
+  $("d-battery-bar").style.width = `${Math.max(0, Math.min(100, ((v - 10) / 6) * 100))}%`;
+  setStatus("d-battery-status", v > hi.warning ? ["OVER-CHARGING", "error"]
+          : v < lo.critical ? ["CRITICAL LOW", "error"]
+          : v < lo.warning ? ["LOW", "secondary"]
+          : t.rpm > 0 ? (v >= 13.5 ? ["CHARGING", "tertiary"] : ["NOT CHARGING?", "secondary"])
+          : ["ENGINE OFF", "outline"]);
+}
+
+function setStatus(id, [text, color]) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = `font-label-micro text-label-micro text-${color} font-bold`;
+}
+
+function renderMl(a) {
+  const score = $("d-ml-score"), verdict = $("d-ml-verdict"), detail = $("d-ml-detail");
+  if (!a) { verdict.textContent = "NO DATA"; return; }
+  if (!a.available || !a.applicable) {
+    score.textContent = "n/a";
+    score.className = "font-metric-display text-metric-display text-outline leading-none";
+    verdict.textContent = a.available ? "NOT SCORED" : "MODEL NOT LOADED";
+    verdict.className = "font-label-code text-label-code text-outline font-bold";
+    detail.textContent = a.reason || "";
+    $("d-ml-bar").style.width = "0%";
+    return;
+  }
+  // Map the raw score onto a bar where the threshold sits at 50%.
+  const pct = Math.max(2, Math.min(100, 50 + ((a.anomaly_score - a.threshold) / 0.15) * 50));
+  const color = a.is_anomaly ? "error" : "tertiary";
+  score.textContent = a.anomaly_score.toFixed(3);
+  score.className = `font-metric-display text-metric-display text-${color} leading-none`;
+  $("d-ml-threshold").textContent = `THRESHOLD ${a.threshold.toFixed(3)}`;
+  verdict.textContent = a.is_anomaly ? `UNUSUAL (${a.flagged_by.join(" + ").toUpperCase()})` : "NORMAL BEHAVIOR";
+  verdict.className = `font-label-code text-label-code text-${color} font-bold`;
+  $("d-ml-bar").style.width = `${pct}%`;
+  $("d-ml-bar").className = `bg-${color} h-2 rounded transition-all`;
+  const top = (a.envelope_violations && a.envelope_violations[0]) || a.top_deviations[0];
+  detail.textContent = a.envelope_violations.length
+    ? `OUTSIDE NORMAL RANGE: ${(AM.FIELD_LABELS[top.feature] || top.feature).toUpperCase()} ${top.value}`
+    : `LARGEST DEVIATION: ${(AM.FIELD_LABELS[top.feature] || top.feature).toUpperCase()} (z=${top.z_score})`;
+}
+
+const CARD_SOURCE = { ml: "ML ANOMALY MODEL", event: "VEHICLE EVENT" };
+
+function alertCard(alert) {
+  const info = AM.alertInfo(alert.alert_type);
+  const d = AM.describeAlert(alert);
+  const sevClass = alert.status === "resolved" || alert.severity === "info" ? "bg-tertiary-container text-tertiary"
+    : alert.severity === "critical" ? "bg-error-container text-on-error-container" : "bg-secondary-container text-secondary";
+  const question = `Why is there a ${info.label.toLowerCase()} alert and what should I do?`;
+  return `
+    <div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-1">
+      <div class="flex items-center justify-between">
+        <span class="font-label-micro text-label-micro font-bold px-1.5 py-0.5 rounded ${sevClass}">${AM.esc(alert.severity.toUpperCase())} // ${AM.esc(alert.status.toUpperCase())}</span>
+        <span class="font-label-micro text-label-micro text-outline font-telemetry-data">${AM.time(alert.timestamp)} UTC</span>
+      </div>
+      <div class="font-body-sm text-body-sm text-on-surface font-medium leading-snug">${AM.esc(info.label)}: ${AM.esc(d.main)}</div>
+      <div class="font-label-micro text-label-micro text-outline flex items-center justify-between mt-1">
+        <span>${CARD_SOURCE[alert.origin] || "RULE THRESHOLD CHECK"}</span>
+        <button class="text-secondary hover:underline" onclick="askQuestion(${AM.esc(JSON.stringify(question))})">ASK AI ASSISTANT ↓</button>
+      </div>
+    </div>`;
+}
+
+function serviceSummary(records) {
+  if (!records.length) {
+    return `<span class="font-label-code text-label-code text-outline">No service records yet. Add one on the History page or run: python -m flask --app app seed-demo</span>`;
+  }
+  const last = records[0];
+  // Interval from the care guide (p.5): oil and filter every 12 months or 15,000 km.
+  const oil = records.find((r) => /oil/i.test(`${r.service_type} ${r.notes || ""}`));
+  let oilDue = "No oil service on record";
+  if (oil) {
+    const due = new Date(oil.service_date);
+    due.setFullYear(due.getFullYear() + 1);
+    const overdue = due < new Date();
+    oilDue = `<span class="${overdue ? "text-error" : "text-on-surface"}">${due.toISOString().slice(0, 10)} or ${AM.num(oil.odometer_km + 15000)} km${overdue ? " (OVERDUE)" : ""}</span>`;
+  }
+  return `
+    <div class="flex justify-between font-label-micro text-label-micro text-outline"><span>LAST SERVICE</span><span class="text-on-surface font-telemetry-data font-bold">${AM.esc(last.service_date)}</span></div>
+    <div class="mt-1 font-body-sm text-body-sm text-on-surface">${AM.esc(last.service_type)} · ${AM.num(last.odometer_km)} km</div>
+    ${last.notes ? `<div class="mt-1 font-label-micro text-label-micro text-outline leading-snug">${AM.esc(last.notes)}</div>` : ""}
+    <div class="mt-2 pt-2 flex items-center justify-between font-label-micro text-label-micro text-outline"><span>OIL SERVICE DUE (12 MO / 15,000 KM)</span><span class="font-telemetry-data">${oilDue}</span></div>
+    <div class="mt-1 flex items-center justify-between font-label-micro text-label-micro text-outline"><span>RECORDS IN SQLITE</span><span class="text-tertiary font-bold">${records.length}</span></div>`;
+}
+
+function windowReadings() {
+  if (!state.readings.length || state.windowSeconds === 0) return state.readings;
+  const end = new Date(state.readings[state.readings.length - 1].timestamp).getTime();
+  return state.readings.filter((r) => end - new Date(r.timestamp).getTime() <= state.windowSeconds * 1000);
+}
+
+function initChart() {
+  const grid = "rgba(94, 63, 58, 0.2)", tick = { color: "#af8781", font: { family: "JetBrains Mono", size: 10 } };
+  state.chart = new Chart($("telemetryChart").getContext("2d"), {
+    type: "line",
+    data: { labels: [], datasets: [
+      { label: "Speed (km/h)", data: [], borderColor: "#d40000", backgroundColor: "rgba(212, 0, 0, 0.08)", borderWidth: 2, pointRadius: 0, tension: 0.2, yAxisID: "y" },
+      { label: "Engine RPM (x100)", data: [], borderColor: "#e9c178", borderWidth: 1.5, pointRadius: 0, tension: 0.2, yAxisID: "y" },
+      { label: "Coolant Temp (°C)", data: [], borderColor: "#5bde9e", borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, tension: 0.3, yAxisID: "y1" },
+    ] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { display: false }, tooltip: { backgroundColor: "#1f2022", titleFont: { family: "JetBrains Mono", size: 11 }, bodyFont: { family: "JetBrains Mono", size: 11 }, borderColor: "#5e3f3a", borderWidth: 1, padding: 8 } },
+      scales: {
+        x: { grid: { color: grid }, ticks: { ...tick, maxTicksLimit: 8 } },
+        y: { type: "linear", position: "left", min: 0, suggestedMax: 150, grid: { color: grid }, ticks: tick },
+        y1: { type: "linear", position: "right", suggestedMin: 60, suggestedMax: 120, grid: { drawOnChartArea: false }, ticks: { ...tick, color: "#5bde9e" } },
+      },
+    },
+  });
+}
+
+function updateChart() {
+  const rows = windowReadings();
+  const ds = state.chart.data.datasets;
+  state.chart.data.labels = rows.map((r) => AM.time(r.timestamp));
+  ds[0].data = rows.map((r) => r.speed_kmh);
+  ds[1].data = rows.map((r) => +(r.rpm / 100).toFixed(1));
+  ds[2].data = rows.map((r) => r.coolant_temp_c);
+  ds.forEach((d) => { d.pointRadius = rows.length < 20 ? 2 : 0; });
+  state.chart.update();
+  $("d-chart-empty").classList.toggle("hidden", rows.length > 0);
+  $("d-chart-points").textContent = `${rows.length} POINTS`;
+}
+
+function setChartWindow(seconds) {
+  state.windowSeconds = seconds;
+  document.querySelectorAll("#d-window-pills button").forEach((b) => {
+    const active = Number(b.dataset.window) === seconds;
+    b.className = `px-2 py-1 rounded transition-colors ${active ? "bg-primary-container text-on-primary-container font-bold" : "text-outline hover:text-on-surface"}`;
+  });
+  updateChart();
+}
+
+function exportCsv() {
+  AM.api.telemetry({ limit: 1000 })
+    .then((res) => AM.downloadCsv(`${AM.cfg.vehicle_code}_telemetry.csv`, res.items))
+    .catch((err) => AM.toast("Export failed", err.message, "error"));
+}
+
+function chatBubble(html, who) {
+  const chat = $("chat");
+  const div = document.createElement("div");
+  div.innerHTML = html;
+  const node = div.firstElementChild;
+  chat.insertBefore(node, $("loadingBubble"));
+  chat.scrollTop = chat.scrollHeight;
+  return node;
+}
+
+function userBubble(question) {
+  return `
+    <div class="flex flex-col self-end max-w-2xl bg-surface-container-high p-space-sm rounded">
+      <div class="flex items-center justify-between gap-4 font-label-micro text-label-micro text-outline mb-1"><span class="font-bold text-secondary">YOU</span><span class="font-telemetry-data">${new Date().toISOString().slice(11, 19)} UTC</span></div>
+      <p class="font-body-sm text-body-sm text-on-surface">${AM.esc(question)}</p>
+    </div>`;
+}
+
+const MODE_LABEL = {
+  retrieval_only: ["RETRIEVAL-ONLY (QUOTES, NO LLM)", "text-secondary"],
+  llm: ["LLM ANSWER FROM RETRIEVED CONTEXT", "text-tertiary"],
+  insufficient_evidence: ["INSUFFICIENT EVIDENCE", "text-error"],
+};
+
+function assistantBubble(res) {
+  const [modeText, modeClass] = MODE_LABEL[res.mode] || [res.mode, "text-outline"];
+  const chips = [
+    ...res.sources.map((s) => `<span class="px-2 py-1 rounded bg-surface-container-lowest font-label-code text-label-code text-primary flex items-center gap-1" title="${AM.esc(s.excerpt)}"><span class="material-symbols-outlined text-[13px]">description</span>${AM.esc(s.source)} (p. ${s.page}) · ${s.score.toFixed(2)}</span>`),
+    ...res.maintenance_records.map((r) => `<span class="px-2 py-1 rounded bg-surface-container-lowest font-label-code text-label-code text-secondary flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">table_chart</span>maintenance_records #${r.id} (${AM.esc(r.service_date)})</span>`),
+    ...res.open_alerts.map((a) => `<span class="px-2 py-1 rounded bg-surface-container-lowest font-label-code text-label-code text-error flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">warning</span>alerts #${a.id}</span>`),
+    ...(res.latest_telemetry ? [`<span class="px-2 py-1 rounded bg-surface-container-lowest font-label-code text-label-code text-tertiary flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">sensors</span>telemetry #${res.latest_telemetry.id}</span>`] : []),
+  ];
+  const notes = [res.notice, ...(res.warnings || [])].filter(Boolean);
+  return `
+    <div class="flex flex-col self-start max-w-3xl bg-surface-container p-space-md rounded">
+      <div class="flex items-center justify-between gap-4 font-label-micro text-label-micro text-outline mb-space-xs">
+        <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary-container"></span><span class="font-bold text-primary font-label-code">AUTOMIND ASSISTANT</span><span class="${modeClass} font-bold">· ${modeText}</span></div>
+        <span class="font-telemetry-data">${new Date().toISOString().slice(11, 19)} UTC</span>
+      </div>
+      <div class="font-body-sm text-body-sm text-on-surface space-y-2">
+        <p class="answer-text">${AM.esc(res.answer)}</p>
+        ${notes.map((n) => `<div class="bg-surface-container-low p-space-sm rounded text-outline font-label-micro text-label-micro">${AM.esc(n)}</div>`).join("")}
+        ${chips.length ? `<div class="pt-2"><span class="font-label-micro text-label-micro text-outline uppercase block mb-1">Sources:</span><div class="flex flex-wrap gap-2">${chips.join("")}</div></div>` : ""}
+      </div>
+    </div>`;
+}
+
+async function askQuestion(question) {
+  question = (question || "").trim();
+  if (!question) return;
+  document.getElementById("assistant").scrollIntoView({ behavior: "smooth", block: "start" });
+  chatBubble(userBubble(question));
+  $("loadingBubble").classList.remove("hidden");
+  $("askBtn").disabled = true;
+  try {
+    const res = await AM.api.ask(question);
+    chatBubble(assistantBubble(res));
+    const [modeText] = MODE_LABEL[res.mode] || [res.mode];
+    $("d-mode").textContent = `MODE: ${modeText}`;
+  } catch (err) {
+    chatBubble(`<div class="flex flex-col self-start max-w-3xl bg-error-container/40 p-space-md rounded font-label-code text-label-code text-on-error-container">Assistant error (${AM.esc(err.status || "network")}): ${AM.esc(err.message)}</div>`);
+  } finally {
+    $("loadingBubble").classList.add("hidden");
+    $("askBtn").disabled = false;
+  }
+}
+
+function handleUserSubmit() {
+  const input = $("queryInput");
+  const q = input.value;
+  input.value = "";
+  askQuestion(q);
+}
+
+AM.whenReady(async () => {
+  const c = RULES.high_coolant_temp, t = RULES.low_tyre_pressure;
+  $("d-coolant-warn").textContent = `WARN: ${c.warning}°C`;
+  $("d-coolant-crit").textContent = `${c.critical}°C`;
+  $("d-tyre-rule").textContent = `WARN < ${t.warning} PSI`;
+  $("d-rpm-limit").textContent = `RULE ${RULES.engine_over_rev.warning.toLocaleString()}`;
+  document.querySelectorAll("#d-window-pills button").forEach((b) => b.addEventListener("click", () => setChartWindow(Number(b.dataset.window))));
+
+  initChart();
+  setChartWindow(60);
+
+  AM.onHealth((h) => {
+    if (!h) return;
+    const ready = h.document_index && h.document_index.ready;
+    $("d-rag-dot").className = `w-2 h-2 rounded-full ${ready ? "bg-tertiary animate-pulse" : "bg-error"}`;
+    $("d-rag-status").textContent = ready ? `RAG DOCS: READY (${h.document_index.chunks} CHUNKS)` : "RAG DOCS: NOT INDEXED";
+    if ($("d-mode").textContent === "MODE: —") {
+      $("d-mode").textContent = h.assistant_mode === "llm" ? "MODE: LLM" : "MODE: RETRIEVAL-ONLY";
+    }
+  });
+
+  await refreshTelemetry();
+  await refreshOverview();
+  refreshAlerts();
+  refreshService();
+  setInterval(async () => { await refreshTelemetry(); refreshOverview(); }, 2000);
+  setInterval(refreshAlerts, 5000);
+  setInterval(refreshService, 30000);
+
+  // Questions handed over from the History page (?ask=...).
+  const handed = new URLSearchParams(location.search).get("ask");
+  if (handed) {
+    history.replaceState(null, "", `${location.pathname}#assistant`);
+    askQuestion(handed);
+  }
+});
+</script>
+
+</body>
+</html>

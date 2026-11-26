@@ -1,0 +1,6 @@
+{
+  "details": {
+    "odometer_km": "is required and must be a whole number"
+  },
+  "error": "Validation failed"
+}

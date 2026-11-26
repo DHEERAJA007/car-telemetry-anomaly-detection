@@ -1,0 +1,76 @@
+{
+  "count": 3,
+  "items": [
+    {
+      "acknowledged_at": null,
+      "alert_type": "engine_stopped",
+      "evidence": {
+        "condition": "dropped to 0",
+        "description": "Ignition off: engine speed dropped from 1900 rpm to 0.",
+        "field": "rpm",
+        "previous": {
+          "rpm": 1900.0,
+          "speed_kmh": 50.0
+        },
+        "unit": "rpm",
+        "value": 0.0
+      },
+      "id": 3,
+      "origin": "event",
+      "resolved_at": null,
+      "severity": "info",
+      "source_telemetry_id": 3,
+      "status": "active",
+      "timestamp": "2026-10-28T12:02:04.459563+00:00",
+      "vehicle_id": 1
+    },
+    {
+      "acknowledged_at": null,
+      "alert_type": "vehicle_moving",
+      "evidence": {
+        "condition": "rose above 0",
+        "description": "Car started moving: 50 km/h with the engine running.",
+        "field": "speed_kmh",
+        "previous": {
+          "rpm": 0.0,
+          "speed_kmh": 0.0
+        },
+        "unit": "km/h",
+        "value": 50.0
+      },
+      "id": 2,
+      "origin": "event",
+      "resolved_at": "2026-10-28T12:02:04.458548+00:00",
+      "severity": "info",
+      "source_telemetry_id": 2,
+      "status": "resolved",
+      "timestamp": "2026-10-28T12:02:04.451809+00:00",
+      "vehicle_id": 1
+    },
+    {
+      "acknowledged_at": null,
+      "alert_type": "engine_started",
+      "evidence": {
+        "condition": "rose above 0",
+        "description": "Ignition on: engine speed went from 0 to 1900 rpm.",
+        "field": "rpm",
+        "previous": {
+          "rpm": 0.0,
+          "speed_kmh": 0.0
+        },
+        "unit": "rpm",
+        "value": 1900.0
+      },
+      "id": 1,
+      "origin": "event",
+      "resolved_at": "2026-10-28T12:02:04.457381+00:00",
+      "severity": "info",
+      "source_telemetry_id": 2,
+      "status": "resolved",
+      "timestamp": "2026-10-28T12:02:04.450973+00:00",
+      "vehicle_id": 1
+    }
+  ],
+  "total": 3,
+  "vehicle_code": "AUTO-001"
+}

@@ -1,0 +1,154 @@
+{
+  "anomaly_model": {
+    "available": true,
+    "dataset": "synthetic simulator data (not recorded vehicle telemetry)",
+    "scope": "The model covers a running, warm engine only (rpm > 0 and coolant >= 75 °C).",
+    "threshold": 0.0663,
+    "trained_at": "2026-10-26T11:03:20+00:00"
+  },
+  "last_service": {
+    "id": 4,
+    "notes": "Battery resting voltage 12.6 V; charging voltage 14.2 V at idle. Battery OK.",
+    "odometer_km": 40960,
+    "service_date": "2026-08-27",
+    "service_type": "Battery test",
+    "technician": null,
+    "vehicle_id": 1
+  },
+  "latest_analysis": {
+    "anomaly_score": 0.0469,
+    "applicable": true,
+    "available": true,
+    "envelope_violations": [
+      {
+        "feature": "coolant_temp_c",
+        "normal_max": 101.24,
+        "normal_min": 78.3,
+        "value": 118.5
+      }
+    ],
+    "flagged_by": [
+      "envelope"
+    ],
+    "is_anomaly": true,
+    "note": "ML flags unusual sensor patterns relative to normal training data. It is not a diagnosis of a specific fault.",
+    "threshold": 0.0663,
+    "top_deviations": [
+      {
+        "feature": "coolant_temp_c",
+        "normal_mean": 89.99,
+        "value": 118.5,
+        "z_score": 9.29
+      },
+      {
+        "feature": "rpm_per_kmh",
+        "normal_mean": 62.15,
+        "value": 34.55,
+        "z_score": -0.53
+      },
+      {
+        "feature": "battery_voltage_v",
+        "normal_mean": 14.0,
+        "value": 14.1,
+        "z_score": 0.41
+      }
+    ]
+  },
+  "latest_telemetry": {
+    "anomaly_score": 0.0469,
+    "battery_voltage_v": 14.1,
+    "coolant_temp_c": 118.5,
+    "id": 3,
+    "rpm": 1900.0,
+    "scenario": "overheating",
+    "source": "simulator",
+    "speed_kmh": 50.0,
+    "timestamp": "2026-10-28T09:29:12.297267+00:00",
+    "tyre_pressure_psi": 33.0,
+    "vehicle_id": 1
+  },
+  "open_alert_count": 2,
+  "open_alert_counts": {
+    "critical": 1,
+    "info": 0,
+    "warning": 1
+  },
+  "open_alerts": [
+    {
+      "acknowledged_at": null,
+      "alert_type": "high_coolant_temp",
+      "evidence": {
+        "condition": "above 115 °C",
+        "critical_threshold": 115.0,
+        "field": "coolant_temp_c",
+        "unit": "°C",
+        "value": 118.5,
+        "warning_threshold": 105.0
+      },
+      "id": 2,
+      "origin": "rule",
+      "resolved_at": null,
+      "severity": "critical",
+      "source_telemetry_id": 3,
+      "status": "active",
+      "timestamp": "2026-10-28T09:29:12.298410+00:00",
+      "vehicle_id": 1
+    },
+    {
+      "acknowledged_at": null,
+      "alert_type": "ml_anomaly",
+      "evidence": {
+        "anomaly_score": 0.0698,
+        "envelope_violations": [
+          {
+            "feature": "rpm",
+            "normal_max": 3586.5,
+            "normal_min": 265.24,
+            "value": 5200.0
+          }
+        ],
+        "flagged_by": [
+          "pattern",
+          "envelope"
+        ],
+        "note": "ML flags unusual sensor patterns relative to normal training data. It is not a diagnosis of a specific fault.",
+        "threshold": 0.0663,
+        "top_deviations": [
+          {
+            "feature": "rpm",
+            "normal_mean": 1649.87,
+            "value": 5200.0,
+            "z_score": 5.24
+          },
+          {
+            "feature": "rpm_per_kmh",
+            "normal_mean": 62.15,
+            "value": 173.33,
+            "z_score": 2.13
+          },
+          {
+            "feature": "speed_kmh",
+            "normal_mean": 47.85,
+            "value": 25.0,
+            "z_score": -0.55
+          }
+        ]
+      },
+      "id": 1,
+      "origin": "ml",
+      "resolved_at": null,
+      "severity": "warning",
+      "source_telemetry_id": 2,
+      "status": "active",
+      "timestamp": "2026-10-28T09:29:12.284142+00:00",
+      "vehicle_id": 1
+    }
+  ],
+  "telemetry_count": 3,
+  "vehicle": {
+    "created_at": "2026-10-28T09:29:04.724591+00:00",
+    "display_name": "AutoMind Virtual Car",
+    "id": 1,
+    "vehicle_code": "AUTO-001"
+  }
+}

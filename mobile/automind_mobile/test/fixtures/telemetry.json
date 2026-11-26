@@ -1,0 +1,46 @@
+{
+  "count": 3,
+  "items": [
+    {
+      "anomaly_score": -0.0484,
+      "battery_voltage_v": 14.1,
+      "coolant_temp_c": 90.0,
+      "id": 1,
+      "rpm": 1900.0,
+      "scenario": "normal_city",
+      "source": "simulator",
+      "speed_kmh": 50.0,
+      "timestamp": "2026-10-28T09:29:12.263361+00:00",
+      "tyre_pressure_psi": 33.0,
+      "vehicle_id": 1
+    },
+    {
+      "anomaly_score": 0.0698,
+      "battery_voltage_v": 14.1,
+      "coolant_temp_c": 90.0,
+      "id": 2,
+      "rpm": 5200.0,
+      "scenario": "drivetrain_slip",
+      "source": "simulator",
+      "speed_kmh": 25.0,
+      "timestamp": "2026-10-28T09:29:12.281189+00:00",
+      "tyre_pressure_psi": 33.0,
+      "vehicle_id": 1
+    },
+    {
+      "anomaly_score": 0.0469,
+      "battery_voltage_v": 14.1,
+      "coolant_temp_c": 118.5,
+      "id": 3,
+      "rpm": 1900.0,
+      "scenario": "overheating",
+      "source": "simulator",
+      "speed_kmh": 50.0,
+      "timestamp": "2026-10-28T09:29:12.297267+00:00",
+      "tyre_pressure_psi": 33.0,
+      "vehicle_id": 1
+    }
+  ],
+  "total": 3,
+  "vehicle_code": "AUTO-001"
+}

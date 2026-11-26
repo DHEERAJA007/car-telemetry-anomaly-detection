@@ -1,0 +1,20 @@
+{
+  "acknowledged_at": "2026-10-28T09:29:12.543317+00:00",
+  "alert_type": "high_coolant_temp",
+  "evidence": {
+    "condition": "above 115 °C",
+    "critical_threshold": 115.0,
+    "field": "coolant_temp_c",
+    "unit": "°C",
+    "value": 118.5,
+    "warning_threshold": 105.0
+  },
+  "id": 2,
+  "origin": "rule",
+  "resolved_at": null,
+  "severity": "critical",
+  "source_telemetry_id": 3,
+  "status": "acknowledged",
+  "timestamp": "2026-10-28T09:29:12.298410+00:00",
+  "vehicle_id": 1
+}

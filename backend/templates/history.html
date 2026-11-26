@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<!--
+  AutoMind AI — History &amp; Alerts
+  Standalone page (inline CSS and JavaScript). Opens straight from disk; with the
+  backend running (python app.py in backend/) it loads live data, either from disk
+  or at http://127.0.0.1:5000/history.html.
+  External: Tailwind, Google Fonts load from CDNs (internet needed).
+-->
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>AutoMind AI — History &amp; Alerts</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+
+/* Assistant answers keep the line breaks the backend sends. */
+.answer-text { white-space: pre-wrap; }
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-tertiary-container":"#8fffc2","on-tertiary-fixed":"#002112","on-primary-container":"#ffe3de","secondary":"#e9c178","primary":"#ffb4a8","primary-container":"#d40000","background":"#121315","inverse-surface":"#e3e2e4","on-secondary-container":"#d6b068","surface-variant":"#343537","inverse-primary":"#c00000","secondary-container":"#5d4202","on-surface-variant":"#e8bcb5","on-background":"#e3e2e4","on-surface":"#e3e2e4","surface-bright":"#38393b","surface-dim":"#121315","on-primary-fixed":"#410000","on-primary-fixed-variant":"#930000","surface-container-high":"#292a2c","surface-container-low":"#1b1c1e","error":"#ffb4ab","tertiary-fixed":"#79fbb8","surface-container-lowest":"#0d0e10","secondary-fixed":"#ffdea5","inverse-on-surface":"#303032","surface-container":"#1f2022","on-tertiary-fixed-variant":"#005233","surface":"#121315","primary-fixed":"#ffdad4","outline":"#af8781","on-secondary":"#412d00","surface-tint":"#ffb4a8","error-container":"#93000a","on-primary":"#690000","secondary-fixed-dim":"#e9c178","primary-fixed-dim":"#ffb4a8","on-tertiary":"#003822","surface-container-highest":"#343537","tertiary-container":"#00784d","outline-variant":"#5e3f3a","tertiary-fixed-dim":"#5bde9e","on-error-container":"#ffdad6","tertiary":"#5bde9e","on-error":"#690005","on-secondary-fixed-variant":"#5d4202","on-secondary-fixed":"#271900"},borderRadius:{DEFAULT:"0.125rem",lg:"0.25rem",xl:"0.5rem",full:"0.75rem"},spacing:{margin:"1rem","space-lg":"1.25rem","margin-desktop":"2rem","space-xl":"2rem","space-sm":"0.5rem","space-xs":"0.25rem",gutter:"1rem","space-md":"0.75rem","gutter-desktop":"1.5rem"},fontFamily:{"body-lg":["Inter"],"headline-lg-mobile":["Space Grotesk"],"metric-display":["JetBrains Mono"],"label-code":["JetBrains Mono"],"headline-lg":["Space Grotesk"],"body-sm":["Inter"],"headline-xl-mobile":["Space Grotesk"],"label-micro":["JetBrains Mono"],"headline-sm":["Space Grotesk"],"headline-xl":["Space Grotesk"],"telemetry-data":["JetBrains Mono"],"title-md":["Inter"]},fontSize:{"body-lg":["1rem",{lineHeight:"1.5rem",letterSpacing:"0em",fontWeight:"400"}],"headline-lg-mobile":["1.5rem",{lineHeight:"1.75rem",letterSpacing:"-0.01em",fontWeight:"600"}],"metric-display":["2.25rem",{lineHeight:"2.5rem",letterSpacing:"-0.02em",fontWeight:"700"}],"label-code":["0.75rem",{lineHeight:"1rem",letterSpacing:"0.08em",fontWeight:"600"}],"headline-lg":["2rem",{lineHeight:"2.25rem",letterSpacing:"-0.02em",fontWeight:"600"}],"body-sm":["0.875rem",{lineHeight:"1.25rem",letterSpacing:"0.01em",fontWeight:"400"}],"headline-xl-mobile":["2rem",{lineHeight:"2.25rem",letterSpacing:"-0.02em",fontWeight:"700"}],"label-micro":["0.625rem",{lineHeight:"0.75rem",letterSpacing:"0.1em",fontWeight:"500"}],"headline-sm":["1.25rem",{lineHeight:"1.5rem",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-xl":["3rem",{lineHeight:"3.25rem",letterSpacing:"-0.03em",fontWeight:"700"}],"telemetry-data":["0.875rem",{lineHeight:"1.125rem",letterSpacing:"-0.01em",fontWeight:"500"}],"title-md":["1rem",{lineHeight:"1.375rem",letterSpacing:"0em",fontWeight:"600"}]}}}};</script>
+
+</head>
+
+<body class="bg-background font-body-sm text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container">
+<aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low border-r border-outline-variant/30 z-50 flex flex-col justify-between">
+  <div class="flex flex-col">
+    <div class="h-16 px-space-md border-b border-outline-variant/30 flex items-center gap-space-sm bg-surface-container-lowest">
+      <img alt="AutoMind AI Shield Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1U283rtity7mL_ZjxOUeyZB7lx4axtkaT0J_DWbl9WDcLmDdTbUmVCkxmZION0sZuoLpYe8ml_nYoAspJxqWzdfXqXs5oAv7RnMf6IbMEEVs9BihVoQDvEVbhl8O19QQNQx_61eAbC9Cir7g-Kg2jVLMbcFX0G2wIdpAsHLsObrhCFtnj1yiWxg6xGbe66jB7rrQ2D4l2Jqh7QhrLiAaO8OLno-0Gyoe0qU19FneNGgDBL9gyheMNWQgy8"/>
+      <div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface leading-none">AutoMind AI</span><span class="font-label-micro text-label-micro uppercase tracking-widest text-secondary pt-0.5">Vehicle Telemetry</span></div>
+    </div>
+    <div class="px-space-md py-space-sm">
+      <div class="font-label-micro text-label-micro uppercase tracking-widest text-outline mb-space-xs px-space-xs">Navigation</div>
+      <nav class="flex flex-col gap-space-xs">
+        <a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" href="dashboard.html"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">Overview</span></a>
+        <a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" href="simulator.html"><span class="material-symbols-outlined text-[18px]">tune</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">Vehicle Simulator</span></a>
+        <a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-space-xs rounded transition-colors bg-primary-container text-on-primary-container font-headline-sm" href="history.html"><span class="material-symbols-outlined text-[18px]">notifications_active</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">History &amp; Alerts</span></a>
+        <a class="flex items-center gap-space-sm px-space-sm py-space-xs rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" href="dashboard.html#assistant"><span class="material-symbols-outlined text-[18px]">neurology</span><span class="font-headline-sm text-body-sm tracking-wide uppercase">AI Assistant</span></a>
+      </nav>
+    </div>
+  </div>
+  <div class="p-space-md border-t border-outline-variant/30 bg-surface-container-lowest">
+    <div class="flex items-center justify-between font-label-micro text-label-micro text-outline"><span class="uppercase tracking-wider">Backend: Flask + SQLite</span><span class="flex items-center gap-1 text-outline" id="sidebar-conn"><span class="w-1.5 h-1.5 rounded-full bg-outline"></span>CHECKING</span></div>
+    <div class="mt-space-xs font-label-micro text-label-micro text-outline-variant">AutoMind AI v1.0</div>
+  </div>
+</aside>
+<div class="pl-64">
+  <header class="fixed top-0 left-64 right-0 h-16 bg-surface-container border-b border-outline-variant/30 z-40 px-space-md flex items-center justify-between backdrop-blur-md">
+    <div class="flex items-center gap-space-md">
+      <img alt="AutoMind AI Shield Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1U283rtity7mL_ZjxOUeyZB7lx4axtkaT0J_DWbl9WDcLmDdTbUmVCkxmZION0sZuoLpYe8ml_nYoAspJxqWzdfXqXs5oAv7RnMf6IbMEEVs9BihVoQDvEVbhl8O19QQNQx_61eAbC9Cir7g-Kg2jVLMbcFX0G2wIdpAsHLsObrhCFtnj1yiWxg6xGbe66jB7rrQ2D4l2Jqh7QhrLiAaO8OLno-0Gyoe0qU19FneNGgDBL9gyheMNWQgy8"/>
+      <div class="flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container-high border border-outline-variant/40"><span class="material-symbols-outlined text-secondary text-[16px]">sports_score</span><div class="flex flex-col"><span class="font-label-code text-label-code text-on-surface font-bold uppercase leading-none">AUTO-001 (Virtual Vehicle)</span><span class="font-label-micro text-label-micro text-outline tracking-wider">SIMULATED TELEMETRY</span></div></div>
+      <div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-secondary-container/40 border border-secondary text-secondary"><span class="material-symbols-outlined text-[14px]">bolt</span><span class="font-label-code text-label-code font-bold uppercase tracking-wider">VIRTUAL MODE</span></div>
+    </div>
+    <div class="flex items-center gap-space-md">
+      <div class="flex items-center gap-2 px-space-sm py-1 rounded bg-surface-container-low border border-outline-variant/40 font-label-code text-label-code">
+        <span class="w-2 h-2 rounded-full bg-outline" id="api-dot"></span><span class="text-outline tracking-wide uppercase" id="api-text">CONNECTING…</span><span class="text-outline-variant">|</span><span class="text-outline tracking-normal" id="db-text">SQLITE —</span><span class="text-secondary font-telemetry-data text-telemetry-data" id="api-latency">—</span>
+      </div>
+      <div class="flex items-center gap-1.5 px-space-sm py-1 rounded bg-surface-container-lowest border border-outline-variant/30 text-on-surface font-metric-display text-telemetry-data"><span class="material-symbols-outlined text-[16px] text-outline">schedule</span><span id="header-clock">--:--:-- UTC</span></div>
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div>
+    </div>
+  </header>
+  <main class="w-full pt-16 bg-background px-space-md py-space-md min-h-screen">
+
+<div class="flex flex-col w-full">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mb-space-md p-space-md bg-surface-container-low rounded-lg shadow-sm">
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-micro text-label-micro uppercase text-secondary tracking-widest">AutoMind AI</span><span class="font-label-micro text-label-micro text-outline">•</span><span class="font-label-micro text-label-micro uppercase text-tertiary tracking-wider font-semibold">SQLite Storage</span>
+</div>
+<div class="flex items-center gap-space-sm mt-0.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface uppercase tracking-tight">Alerts &amp; Maintenance History</h1>
+<span class="px-space-xs py-0.5 rounded bg-primary-container text-on-primary-container font-label-code text-label-code font-bold uppercase tracking-wider">AUTO-001</span>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-sm px-space-md py-1.5 bg-surface-container rounded">
+<span class="material-symbols-outlined text-secondary text-[20px]">folder_special</span>
+<div class="flex flex-col"><span class="font-label-micro text-label-micro uppercase text-outline leading-tight">Stored Readings</span><span class="font-metric-display text-headline-sm text-on-surface leading-tight"><span id="h-readings">—</span> <span class="text-body-sm font-body-sm text-outline">ROWS</span></span></div>
+</div>
+<div class="flex items-center gap-space-xs px-space-md py-1.5 bg-secondary-container/40 rounded text-secondary">
+<span class="material-symbols-outlined text-[18px]">sim_card_download</span>
+<div class="flex flex-col"><span class="font-label-micro text-label-micro uppercase font-bold tracking-wider leading-none">Data Source</span><span class="font-label-code text-label-code font-bold uppercase tracking-wider mt-0.5">VIRTUAL TELEMETRY</span></div>
+</div>
+</div>
+</div>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm mb-space-md">
+<div class="flex items-center gap-space-xs bg-surface-container-lowest p-1 rounded-lg" data-active="flex items-center gap-space-sm px-space-md py-2 rounded font-headline-sm text-body-sm uppercase tracking-wider transition-all bg-primary-container text-on-primary-container shadow-sm" data-idle="flex items-center gap-space-sm px-space-md py-2 rounded font-headline-sm text-body-sm uppercase tracking-wider transition-all text-on-surface-variant hover:text-on-surface hover:bg-surface-container" id="tabBar">
+<button class="flex items-center gap-space-sm px-space-md py-2 rounded font-headline-sm text-body-sm uppercase tracking-wider transition-all bg-primary-container text-on-primary-container shadow-sm" id="tabBtnAlerts" onclick="switchHistoryTab('alerts')"><span class="material-symbols-outlined text-[18px]">warning</span><span>Alert History (<span id="h-alert-total">—</span>)</span></button>
+<button class="flex items-center gap-space-sm px-space-md py-2 rounded font-headline-sm text-body-sm uppercase tracking-wider transition-all text-on-surface-variant hover:text-on-surface hover:bg-surface-container" id="tabBtnMaint" onclick="switchHistoryTab('maintenance')"><span class="material-symbols-outlined text-[18px]">build</span><span>Maintenance Records (<span id="h-maint-total">—</span>)</span></button>
+</div>
+<button class="flex items-center gap-1 px-space-sm py-1 bg-surface-container-high hover:bg-surface-bright rounded font-label-code text-label-code uppercase tracking-wider text-on-surface self-start md:self-auto" onclick="loadAll()">
+<span class="material-symbols-outlined text-[16px]">refresh</span> Refresh
+</button>
+</div>
+<div class="flex flex-col gap-space-md" id="sectionAlerts">
+<div class="p-space-md bg-surface-container-low rounded-lg shadow-sm flex flex-col gap-space-md">
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-space-md items-end">
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline">Filter Severity</label>
+<div class="flex items-center bg-surface-container-lowest p-1 rounded gap-1" id="sevPills">
+<button class="sev-pill px-space-xs py-1 rounded text-label-code font-label-code uppercase flex-1 text-center" data-sev="all">All</button>
+<button class="sev-pill px-space-xs py-1 rounded text-label-code font-label-code uppercase flex-1 text-center" data-sev="critical">Critical</button>
+<button class="sev-pill px-space-xs py-1 rounded text-label-code font-label-code uppercase flex-1 text-center" data-sev="warning">Warning</button>
+<button class="sev-pill px-space-xs py-1 rounded text-label-code font-label-code uppercase flex-1 text-center" data-sev="info">Info</button>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline" for="sourceFilter">Detection Source</label>
+<select class="h-9 px-space-sm bg-surface-container-lowest text-on-surface font-label-code text-label-code rounded focus:outline-none focus:bg-surface-container-high transition-colors" id="sourceFilter" onchange="loadAlerts()">
+<option value="all">All Sources (Rules, ML, Events)</option><option value="rule">Rule-Based Alert Engine</option><option value="ml">ML Anomaly Detector</option><option value="event">Vehicle Events (Engine On/Off)</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline" for="statusFilter">Alert Status</label>
+<select class="h-9 px-space-sm bg-surface-container-lowest text-on-surface font-label-code text-label-code rounded focus:outline-none focus:bg-surface-container-high transition-colors" id="statusFilter" onchange="loadAlerts()">
+<option value="all">All Statuses</option><option value="active">Active</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option>
+</select>
+</div>
+<div class="flex items-center justify-between lg:justify-end gap-space-md p-1">
+<div class="flex flex-col text-right">
+<span class="font-label-micro text-label-micro text-outline uppercase tracking-wider">Open Alerts</span>
+<span class="font-metric-display text-headline-sm font-bold leading-none mt-1 text-outline" id="h-open-readout">—</span>
+</div>
+<button class="p-2 bg-surface-container hover:bg-surface-bright text-on-surface rounded transition-colors" onclick="resetFilters()" title="Reset Filters"><span class="material-symbols-outlined text-[18px]">restart_alt</span></button>
+</div>
+</div>
+</div>
+<div class="hidden flex-col gap-space-md" id="alertsTableView">
+<div class="overflow-x-auto rounded-lg bg-surface-container-low shadow-sm">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-lowest text-outline font-label-micro text-label-micro uppercase tracking-widest h-10">
+<th class="px-space-md py-space-xs font-semibold">Severity</th><th class="px-space-md py-space-xs font-semibold">Timestamp (UTC)</th><th class="px-space-md py-space-xs font-semibold">Alert</th><th class="px-space-md py-space-xs font-semibold">Triggering Evidence</th><th class="px-space-md py-space-xs font-semibold">Source</th><th class="px-space-md py-space-xs font-semibold">Status</th><th class="px-space-md py-space-xs font-semibold text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="font-label-code text-label-code divide-y-0" id="alertsTableBody"></tbody>
+</table>
+</div>
+<div class="hidden p-space-md bg-surface-container-low rounded-lg shadow-md transition-all" id="inspectorDrawer">
+<div class="flex items-center justify-between border-b border-outline-variant/30 pb-space-sm mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[22px]" id="drawerIcon">analytics</span>
+<div><span class="font-headline-sm text-headline-sm text-on-surface uppercase tracking-wide" id="drawerTitle">Alert Details</span><span class="font-label-micro text-label-micro text-secondary ml-space-sm" id="drawerCode">#</span></div>
+</div>
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface" onclick="document.getElementById('inspectorDrawer').classList.add('hidden')"><span class="material-symbols-outlined text-[18px]">close</span></button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="p-space-sm bg-surface-container rounded flex flex-col justify-between">
+<span class="font-label-micro text-label-micro uppercase text-outline" id="drawerDevLabel">Deviation from Threshold</span>
+<div class="flex items-baseline gap-2 mt-1"><span class="font-metric-display text-headline-sm text-error font-bold" id="drawerDev">—</span><span class="font-label-micro text-label-micro text-outline" id="drawerDevSub"></span></div>
+<svg class="w-full h-12 mt-2 text-primary-container" fill="none" id="drawerSpark" preserveAspectRatio="none" viewbox="0 0 200 40"></svg>
+<span class="font-label-micro text-label-micro text-outline mt-1" id="drawerSparkLabel"></span>
+</div>
+<div class="p-space-sm bg-surface-container rounded flex flex-col gap-1">
+<span class="font-label-micro text-label-micro uppercase text-outline">Evidence</span>
+<div class="font-label-code text-label-code text-on-surface space-y-1" id="drawerEvidence"></div>
+</div>
+<div class="p-space-sm bg-surface-container rounded flex flex-col justify-between">
+<span class="font-label-micro text-label-micro uppercase text-outline">Recommended Action</span>
+<p class="font-body-sm text-body-sm text-on-surface mt-1" id="drawerDirective"></p>
+<span class="font-label-micro text-label-micro text-outline mt-1" id="drawerSource"></span>
+<div class="flex items-center gap-space-sm mt-3">
+<button class="px-space-sm py-1 bg-primary-container hover:bg-inverse-primary text-on-primary-container rounded font-label-code text-label-code uppercase tracking-wider" onclick="askAboutCurrent()">Ask AI Assistant</button>
+<button class="px-space-sm py-1 bg-surface-container-highest hover:bg-surface-bright text-on-surface rounded font-label-code text-label-code uppercase tracking-wider" onclick="exportAlerts()">Export CSV</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm" id="alertsLoadingSkeleton">
+<div class="p-space-md bg-surface-container-low rounded-lg animate-pulse">
+<div class="h-4 bg-surface-container-high rounded w-1/4 mb-4"></div>
+<div class="space-y-3"><div class="h-8 bg-surface-container rounded w-full"></div><div class="h-8 bg-surface-container rounded w-full"></div><div class="h-8 bg-surface-container rounded w-full"></div></div>
+</div>
+</div>
+<div class="hidden flex-col items-center justify-center py-16 px-space-md bg-surface-container-low rounded-lg text-center" id="alertsEmptyView">
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-tertiary mb-space-md"><span class="material-symbols-outlined text-[36px]">verified</span></div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase tracking-wide">No Matching Alerts</h3>
+<p class="font-body-sm text-body-sm text-outline max-w-md mt-1" id="alertsEmptyText">No alerts match your current filters for AUTO-001.</p>
+<button class="mt-space-md px-space-md py-2 bg-surface-container-high text-on-surface hover:text-secondary rounded font-label-code text-label-code uppercase tracking-wider" onclick="resetFilters()">Reset Filters</button>
+</div>
+</div>
+<div class="hidden flex-col gap-space-md" id="sectionMaintenance">
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md items-start">
+<div class="xl:col-span-7 flex flex-col gap-space-md">
+<div class="p-space-md bg-surface-container-low rounded-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between border-b border-outline-variant/30 pb-space-sm">
+<div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-secondary text-[22px]">history_edu</span>
+<div><h2 class="font-headline-sm text-headline-sm uppercase text-on-surface tracking-wide">Maintenance Log</h2><span class="font-label-micro text-label-micro text-outline tracking-wider uppercase">Service History • Stored in SQLite • Used by the AI Assistant</span></div>
+</div>
+<button class="font-label-code text-label-code text-secondary px-space-xs py-0.5 rounded bg-surface-container hover:bg-surface-container-high" onclick="exportMaintenance()">EXPORT CSV</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-lowest text-outline font-label-micro text-label-micro uppercase tracking-widest h-9">
+<th class="px-space-sm py-1 font-semibold">Service Date</th><th class="px-space-sm py-1 font-semibold">Odometer</th><th class="px-space-sm py-1 font-semibold">Category</th><th class="px-space-sm py-1 font-semibold">Technician / Bay</th><th class="px-space-sm py-1 font-semibold">Service Notes</th>
+</tr>
+</thead>
+<tbody class="font-label-code text-label-code divide-y-0" id="maintenanceLogBody">
+<tr><td class="px-space-sm py-space-sm text-outline" colspan="5">Loading…</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="xl:col-span-5 flex flex-col gap-space-md">
+<div class="p-space-md bg-surface-container-low rounded-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm border-b border-outline-variant/30 pb-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">post_add</span>
+<div class="flex flex-col"><h2 class="font-headline-sm text-headline-sm uppercase text-on-surface tracking-wide">Add Maintenance Record</h2><span class="font-label-micro text-label-micro text-outline tracking-wider uppercase">Log a new service entry to SQLite</span></div>
+</div>
+<form class="flex flex-col gap-space-sm" id="maintForm" novalidate onsubmit="handleMaintSubmit(event)">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline" for="inputDate">Service Date*</label>
+<input class="h-9 px-space-sm bg-surface-container-lowest text-on-surface font-label-code text-label-code rounded focus:outline-none focus:bg-surface-container-high transition-colors" id="inputDate" required type="date"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline" for="inputOdo">Odometer (km)*</label>
+<input class="h-9 px-space-sm bg-surface-container-lowest text-on-surface font-label-code text-label-code rounded focus:outline-none focus:bg-surface-container-high transition-colors" id="inputOdo" min="0" required step="1" type="number"/>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline" for="inputCategory">Service Category*</label>
+<select class="h-9 px-space-sm bg-surface-container-lowest text-on-surface font-label-code text-label-code rounded focus:outline-none focus:bg-surface-container-high transition-colors" id="inputCategory" required>
+<option>General Oil &amp; Filter Service</option><option>Brake Service &amp; Inspection</option><option>Engine &amp; Ignition Tune-Up</option><option>Coolant &amp; Thermal System Flush</option><option>Tyre Rotation &amp; Alignment</option><option>Battery &amp; Electrical Check</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline" for="inputTech">Service Technician / Bay</label>
+<input class="h-9 px-space-sm bg-surface-container-lowest text-on-surface font-label-code text-label-code rounded focus:outline-none focus:bg-surface-container-high transition-colors" id="inputTech" maxlength="100" placeholder="e.g. Bay #2 / Tech Name" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-micro text-label-micro uppercase tracking-wider text-outline" for="inputNotes">Service Notes</label>
+<textarea class="p-space-sm bg-surface-container-lowest text-on-surface font-body-sm text-body-sm rounded focus:outline-none focus:bg-surface-container-high transition-colors resize-none" id="inputNotes" maxlength="2000" placeholder="Describe work performed, parts replaced, or follow-up checks..." rows="3"></textarea>
+</div>
+<div class="p-space-sm bg-surface-container rounded flex items-start gap-space-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">terminal</span>
+<p class="font-label-micro text-label-micro leading-relaxed text-outline"><strong class="text-secondary uppercase">Backend Sync:</strong> Submitting sends <code class="text-tertiary">POST /api/vehicles/AUTO-001/maintenance</code>. The server validates the record (no future dates, whole-number odometer) and stores it in SQLite.</p>
+</div>
+<div class="hidden p-space-sm rounded font-label-code text-label-code flex items-center gap-space-xs" id="maintFeedback"></div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 bg-surface-container-high hover:bg-surface-bright text-on-surface rounded font-headline-sm text-body-sm uppercase tracking-wider transition-colors" onclick="clearMaintForm()" type="button">Clear Form</button>
+<button class="flex items-center gap-space-xs px-space-lg py-2 bg-primary-container text-on-primary-container hover:bg-inverse-primary rounded font-headline-sm text-body-sm uppercase tracking-wider transition-all shadow-sm" id="submitMaintBtn" type="submit"><span class="material-symbols-outlined text-[18px]">verified</span><span>Save Record</span></button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+  </main>
+</div>
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-surface-container-high text-on-surface px-space-md py-space-sm rounded-lg shadow-xl flex items-center gap-space-sm" id="toastNotification">
+  <span class="material-symbols-outlined text-tertiary" id="toastIcon">check_circle</span>
+  <div class="flex flex-col"><span class="font-headline-sm text-body-sm uppercase" id="toastTitle">Notification</span><span class="font-label-code text-label-code text-outline" id="toastMessage"></span></div>
+</div>
+<script>
+// Defaults match backend/config.py; replaced from GET /api/config when the backend is reachable.
+window.AUTOMIND = {
+  "model_threshold": 0.0663,
+  "rules": {
+    "engine_over_rev": {
+      "critical": 6800.0,
+      "direction": "above",
+      "field": "rpm",
+      "unit": "rpm",
+      "warning": 6000.0
+    },
+    "high_battery_voltage": {
+      "critical": 15.8,
+      "direction": "above",
+      "field": "battery_voltage_v",
+      "unit": "V",
+      "warning": 15.0
+    },
+    "high_coolant_temp": {
+      "critical": 115.0,
+      "direction": "above",
+      "field": "coolant_temp_c",
+      "unit": "\u00b0C",
+      "warning": 105.0
+    },
+    "low_battery_voltage": {
+      "critical": 11.5,
+      "direction": "below",
+      "field": "battery_voltage_v",
+      "unit": "V",
+      "warning": 12.0
+    },
+    "low_tyre_pressure": {
+      "critical": 22.0,
+      "direction": "below",
+      "field": "tyre_pressure_psi",
+      "unit": "psi",
+      "warning": 28.0
+    }
+  },
+  "vehicle_code": "AUTO-001"
+};
+</script>
+<script>
+// Shared client (identical in every page): API calls, formatting, header status.
+const AM = (() => {
+  const cfg = window.AUTOMIND;
+  cfg.online = false;
+  // Pages opened from disk (file://) talk to the local dev server.
+  const API_BASE = location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+  const vehiclePath = () => `/api/vehicles/${encodeURIComponent(cfg.vehicle_code)}`;
+  const PSI_PER_BAR = 14.5038;
+
+  class ApiError extends Error {
+    constructor(message, status, data) {
+      super(message);
+      this.status = status;
+      this.data = data;
+    }
+  }
+
+  async function request(method, url, body) {
+    let res;
+    try {
+      res = await fetch(API_BASE + url, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      throw new ApiError(`Cannot reach the Flask backend${API_BASE ? ` at ${API_BASE}` : ""}.`, 0, null);
+    }
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* non-JSON body */ }
+    if (!res.ok) {
+      const details = data && data.details
+        ? Object.entries(data.details).map(([k, v]) => `${k} ${v}`).join("; ")
+        : null;
+      throw new ApiError(details || (data && (data.message || data.error)) || `HTTP ${res.status}`,
+                         res.status, data);
+    }
+    return data;
+  }
+
+  const api = {
+    config: () => request("GET", "/api/config"),
+    health: () => request("GET", "/api/health"),
+    vehicle: () => request("GET", vehiclePath()),
+    telemetry: (params = {}) => request("GET", `${vehiclePath()}/telemetry?${new URLSearchParams(params)}`),
+    postTelemetry: (reading) => request("POST", `${vehiclePath()}/telemetry`, reading),
+    alerts: (params = {}) => request("GET", `${vehiclePath()}/alerts?${new URLSearchParams(params)}`),
+    acknowledge: (id) => request("PATCH", `/api/alerts/${id}`, { status: "acknowledged" }),
+    maintenance: () => request("GET", `${vehiclePath()}/maintenance`),
+    addMaintenance: (record) => request("POST", `${vehiclePath()}/maintenance`, record),
+    ask: (question) => request("POST", "/api/assistant/query",
+                               { question, vehicle_code: cfg.vehicle_code }),
+  };
+
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const num = (value, digits = 0) => (value === null || value === undefined || Number.isNaN(value))
+    ? "—" : Number(value).toLocaleString(undefined, { minimumFractionDigits: digits,
+                                                      maximumFractionDigits: digits });
+
+  const time = (iso) => iso ? new Date(iso).toISOString().slice(11, 19) : "—";
+  const dateTime = (iso) => iso ? new Date(iso).toISOString().replace("T", " ").slice(0, 19) : "—";
+  const psiToBar = (psi) => psi / PSI_PER_BAR;
+  const barToPsi = (bar) => bar * PSI_PER_BAR;
+
+  const FIELD_LABELS = {
+    speed_kmh: "Speed", rpm: "Engine RPM", coolant_temp_c: "Coolant temp",
+    tyre_pressure_psi: "Tyre pressure", battery_voltage_v: "Battery voltage",
+    rpm_per_kmh: "RPM per km/h",
+  };
+
+  const ALERT_INFO = {
+    high_coolant_temp: { label: "High coolant temperature", icon: "device_thermostat",
+      action: "Reduce engine load: slow down and switch off the A/C. Above 115 °C stop safely and switch off the engine. Never open the coolant cap while hot.",
+      page: 1 },
+    low_tyre_pressure: { label: "Low tyre pressure", icon: "tire_repair",
+      action: "Check pressures cold and inflate to 33 psi. Below 22 psi drive slowly to a safe place and inspect the tyre or fit the spare.",
+      page: 2 },
+    low_battery_voltage: { label: "Low battery voltage", icon: "battery_alert",
+      action: "The battery may not be charging. Check the alternator belt, alternator and battery terminals.",
+      page: 3 },
+    high_battery_voltage: { label: "High battery voltage", icon: "battery_charging_full",
+      action: "Possible over-charging, usually a faulty voltage regulator. Have the charging system tested promptly.",
+      page: 3 },
+    engine_over_rev: { label: "Engine over-rev", icon: "speed",
+      action: "Change up a gear earlier. Sustained operation above 6,000 rpm increases engine wear.",
+      page: 4 },
+    ml_anomaly: { label: "Unusual sensor pattern (ML)", icon: "neurology",
+      action: "The combination of readings is unusual compared with normal driving. This is not a diagnosis: check the individual readings and any rule alerts.",
+      page: 6 },
+    engine_started: { label: "Engine started", icon: "power_settings_new",
+      action: "Ignition is on. Information only: no action needed.", page: null },
+    vehicle_moving: { label: "Car started moving", icon: "directions_car",
+      action: "The car is moving with the engine running. Information only: no action needed.", page: null },
+    engine_stopped: { label: "Engine stopped", icon: "power_off",
+      action: "Ignition is off. Information only: no action needed.", page: null },
+  };
+
+  const alertInfo = (type) => ALERT_INFO[type] || { label: type, icon: "warning", action: "", page: null };
+
+  function describeAlert(alert) {
+    const ev = alert.evidence || {};
+    if (alert.origin === "event") {
+      return { main: ev.description || alertInfo(alert.alert_type).label,
+               sub: `Vehicle event · ${FIELD_LABELS[ev.field] || ev.field} ${ev.condition || ""}` };
+    }
+    if (alert.origin === "ml") {
+      const top = (ev.envelope_violations && ev.envelope_violations[0]) || (ev.top_deviations && ev.top_deviations[0]);
+      const detail = top ? `${FIELD_LABELS[top.feature] || top.feature} ${num(top.value, 1)}` : "";
+      return {
+        main: `Unusual combination of readings${detail ? ` — ${detail}` : ""}`,
+        sub: `Score ${num(ev.anomaly_score, 3)} vs threshold ${num(ev.threshold, 3)} · flagged by ${(ev.flagged_by || []).join(" + ") || "model"}`,
+      };
+    }
+    let value = `${num(ev.value, 1)} ${ev.unit || ""}`;
+    if (ev.field === "tyre_pressure_psi") value += ` (${num(psiToBar(ev.value), 2)} bar)`;
+    return {
+      main: `${FIELD_LABELS[ev.field] || ev.field} ${value}`,
+      sub: `Rule: ${ev.condition || ""}${ev.escalated_from ? ` · escalated from ${ev.escalated_from}` : ""}`,
+    };
+  }
+
+  function downloadCsv(filename, rows) {
+    if (!rows.length) { toast("Nothing to export", "There are no rows to export yet.", "warning"); return; }
+    const columns = Object.keys(rows[0]);
+    const cell = (v) => {
+      const s = v === null || v === undefined ? "" : (typeof v === "object" ? JSON.stringify(v) : String(v));
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const csv = [columns.join(","), ...rows.map((r) => columns.map((c) => cell(r[c])).join(","))].join("\n");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  let toastTimer = null;
+  function toast(title, message, kind = "ok") {
+    const el = document.getElementById("toastNotification");
+    if (!el) return;
+    const icon = document.getElementById("toastIcon");
+    icon.textContent = kind === "error" ? "error" : kind === "warning" ? "warning" : "check_circle";
+    icon.className = `material-symbols-outlined ${kind === "error" ? "text-error" : kind === "warning" ? "text-secondary" : "text-tertiary"}`;
+    document.getElementById("toastTitle").textContent = title;
+    document.getElementById("toastMessage").textContent = message;
+    el.classList.remove("translate-y-20", "opacity-0", "pointer-events-none");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add("translate-y-20", "opacity-0", "pointer-events-none"), 3500);
+  }
+
+  let lastHealth = null;
+  const healthListeners = [];
+
+  function setHeader(ok, text, db, latency) {
+    const dot = document.getElementById("api-dot");
+    const label = document.getElementById("api-text");
+    const color = ok ? "tertiary" : "error";
+    dot.className = `w-2 h-2 rounded-full bg-${color} ${ok ? "animate-pulse" : ""}`;
+    label.className = `text-${color} tracking-wide uppercase`;
+    label.textContent = text;
+    document.getElementById("db-text").textContent = db;
+    document.getElementById("api-latency").textContent = latency;
+    const side = document.getElementById("sidebar-conn");
+    side.className = `flex items-center gap-1 text-${color}`;
+    side.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-${color}"></span>${ok ? "CONNECTED" : "OFFLINE"}`;
+  }
+
+  async function pollHealth() {
+    const started = performance.now();
+    try {
+      const health = await api.health();
+      lastHealth = health;
+      setHeader(true, "FLASK API ONLINE", health.database === "ok" ? "SQLITE OK" : "SQLITE ERROR",
+                `${Math.round(performance.now() - started)}ms`);
+      showOfflineBanner(false);
+    } catch (err) {
+      lastHealth = err.data || null;
+      setHeader(false, err.status === 503 ? "API DEGRADED" : "API OFFLINE", "SQLITE —", "—");
+      if (!err.status) showOfflineBanner(true);
+    }
+    healthListeners.forEach((fn) => fn(lastHealth));
+  }
+
+  function showOfflineBanner(show) {
+    let banner = document.getElementById("offline-banner");
+    if (!show) { if (banner) banner.remove(); return; }
+    if (banner) return;
+    banner = document.createElement("div");
+    banner.id = "offline-banner";
+    banner.className = "mb-space-md p-space-sm rounded bg-secondary-container/40 border border-secondary text-secondary font-label-code text-label-code flex items-center gap-space-xs";
+    banner.innerHTML = `<span class="material-symbols-outlined text-[18px]">cloud_off</span><span>Backend not reachable${API_BASE ? ` at ${API_BASE}` : ""}. You are seeing the layout only. Start it from backend/ with <code class="text-on-surface">python app.py</code> and this page connects automatically.</span>`;
+    const main = document.querySelector("main");
+    if (main) main.insertBefore(banner, main.firstChild);
+  }
+
+  // Starts page code once the DOM is ready and /api/config has been tried (max 2.5 s).
+  const domReady = new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve));
+  const configLoaded = domReady.then(() => Promise.race([
+    api.config().then((remote) => {
+      cfg.vehicle_code = remote.vehicle_code;
+      cfg.model_threshold = remote.model_threshold;
+      Object.assign(cfg.rules, remote.rules); // in place: pages hold a reference
+      cfg.online = true;
+    }),
+    new Promise((resolve) => setTimeout(resolve, 2500)),
+  ]).catch(() => { /* offline: keep the defaults */ }));
+
+  function whenReady(fn) {
+    configLoaded.then(fn);
+  }
+
+  function onHealth(fn) {
+    healthListeners.push(fn);
+    if (lastHealth) fn(lastHealth);
+  }
+
+  function tickClock() {
+    const el = document.getElementById("header-clock");
+    if (el) el.textContent = `${new Date().toISOString().slice(11, 23)} UTC`;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    tickClock();
+    setInterval(tickClock, 100);
+    pollHealth();
+    setInterval(pollHealth, 10000);
+  });
+
+  return { cfg, api, ApiError, esc, num, time, dateTime, psiToBar, barToPsi, FIELD_LABELS,
+           alertInfo, describeAlert, downloadCsv, toast, onHealth, whenReady };
+})();
+</script>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const RULES = AM.cfg.rules;
+
+const view = { severity: "all", alerts: [], records: [], current: null };
+
+function switchHistoryTab(tab) {
+  const bar = $("tabBar");
+  const alerts = tab === "alerts";
+  $("tabBtnAlerts").className = alerts ? bar.dataset.active : bar.dataset.idle;
+  $("tabBtnMaint").className = alerts ? bar.dataset.idle : bar.dataset.active;
+  $("sectionAlerts").classList.toggle("hidden", !alerts);
+  $("sectionMaintenance").classList.toggle("hidden", alerts);
+  $("sectionMaintenance").classList.toggle("flex", !alerts);
+  history.replaceState(null, "", alerts ? location.pathname : `${location.pathname}#maintenance`);
+}
+
+function showAlertsState(state) {
+  $("alertsTableView").classList.toggle("hidden", state !== "table");
+  $("alertsTableView").classList.toggle("flex", state === "table");
+  $("alertsLoadingSkeleton").classList.toggle("hidden", state !== "loading");
+  $("alertsLoadingSkeleton").classList.toggle("flex", state === "loading");
+  $("alertsEmptyView").classList.toggle("hidden", state !== "empty");
+  $("alertsEmptyView").classList.toggle("flex", state === "empty");
+}
+
+async function loadAlerts() {
+  if (!view.alerts.length) showAlertsState("loading");
+  const params = { limit: 500 };
+  const source = $("sourceFilter").value, status = $("statusFilter").value;
+  if (source !== "all") params.origin = source;
+  if (status !== "all") params.status = status;
+  try {
+    const res = await AM.api.alerts(params);
+    view.alerts = res.items;
+    renderAlerts();
+  } catch (err) {
+    showAlertsState("empty");
+    $("alertsEmptyText").textContent = `Could not load alerts: ${err.message}`;
+  }
+}
+
+async function loadCounts() {
+  try {
+    const [all, ov] = await Promise.all([AM.api.alerts({ limit: 1 }), AM.api.vehicle()]);
+    $("h-alert-total").textContent = all.total;
+    $("h-readings").textContent = AM.num(ov.telemetry_count);
+    const c = ov.open_alert_counts;
+    const readout = $("h-open-readout");
+    readout.textContent = `${String(c.critical).padStart(2, "0")} CRITICAL / ${String(c.warning).padStart(2, "0")} WARN`;
+    readout.className = `font-metric-display text-headline-sm font-bold leading-none mt-1 ${c.critical ? "text-error" : c.warning ? "text-secondary" : "text-tertiary"}`;
+  } catch (_) { /* header shows connection state */ }
+}
+
+function renderAlerts() {
+  const rows = view.alerts.filter((a) => view.severity === "all" || a.severity === view.severity);
+  if (!rows.length) {
+    $("alertsEmptyText").textContent = view.alerts.length
+      ? `No alerts match your current filters for ${AM.cfg.vehicle_code}.`
+      : "No alerts recorded yet. Use the simulator's Overheating or Low Tyre scenario to trigger one.";
+    showAlertsState("empty");
+    return;
+  }
+  $("alertsTableBody").innerHTML = rows.map(alertRow).join("");
+  showAlertsState("table");
+}
+
+const SEVERITY_BADGE = {
+  critical: ["bg-error-container text-on-error-container", "bg-error animate-ping"],
+  warning: ["bg-secondary-container text-secondary", "bg-secondary"],
+  info: ["bg-tertiary-container/30 text-tertiary", "bg-tertiary"],
+};
+const STATUS_CELL = {
+  active: ["text-error font-bold", "priority_high", "Active - Action Required"],
+  acknowledged: ["text-secondary font-medium", "done_all", "Acknowledged"],
+  resolved: ["text-tertiary font-medium", "check_circle", "Resolved"],
+};
+
+function alertRow(a, i) {
+  const info = AM.alertInfo(a.alert_type);
+  const d = AM.describeAlert(a);
+  const [badge, dot] = a.status === "resolved"
+    ? ["bg-surface-container-highest text-on-surface-variant", SEVERITY_BADGE[a.severity]?.[1].replace(" animate-ping", "") || "bg-outline"]
+    : SEVERITY_BADGE[a.severity] || SEVERITY_BADGE.info;
+  const [statusCls, statusIcon, statusText] = STATUS_CELL[a.status];
+  const codeColor = a.status === "resolved" ? "text-on-surface"
+    : a.severity === "critical" ? "text-error" : a.severity === "info" ? "text-tertiary" : "text-secondary";
+  const source = a.origin === "ml"
+    ? `<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-tertiary-container/30 text-tertiary-fixed text-label-micro font-bold tracking-wider"><span class="material-symbols-outlined text-[14px]">psychology</span>ML DETECTOR</span>`
+    : a.origin === "event"
+    ? `<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-surface-container-high text-tertiary text-label-micro font-bold tracking-wider"><span class="material-symbols-outlined text-[14px]">key</span>VEHICLE EVENT</span>`
+    : `<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded bg-surface-container-high text-on-surface-variant text-label-micro font-bold tracking-wider"><span class="material-symbols-outlined text-[14px] text-outline">straighten</span>RULE ENGINE</span>`;
+  const ackBtn = a.status === "active"
+    ? `<button class="px-space-sm py-1 rounded bg-primary-container text-on-primary-container font-headline-sm text-label-micro uppercase tracking-wider hover:bg-inverse-primary transition-all shadow-sm" onclick="handleAcknowledge(this, ${a.id})">Acknowledge</button>`
+    : a.status === "acknowledged"
+      ? `<button class="px-space-sm py-1 rounded bg-surface-container-highest text-outline font-headline-sm text-label-micro uppercase tracking-wider cursor-not-allowed" disabled>Ack Done</button>`
+      : "";
+  const [date, clock] = AM.dateTime(a.timestamp).split(" ");
+  return `
+    <tr class="alert-row ${i % 2 ? "bg-surface-container" : "bg-surface-container-low"} hover:bg-surface-container-high transition-colors">
+      <td class="px-space-md py-space-md"><span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded ${badge} font-bold text-label-micro uppercase tracking-wider"><span class="w-1.5 h-1.5 rounded-full ${dot}"></span>${AM.esc(a.severity)}</span></td>
+      <td class="px-space-md py-space-md font-telemetry-data text-on-surface ${a.status === "resolved" ? "" : "font-semibold"}">${date} <span class="${a.status === "resolved" ? "text-outline" : "text-secondary"}">${clock}</span></td>
+      <td class="px-space-md py-space-md"><div class="flex items-center gap-1 ${codeColor} font-bold tracking-wider"><span class="material-symbols-outlined text-[16px]">${info.icon}</span>#${a.id} ${AM.esc(info.label)}</div></td>
+      <td class="px-space-md py-space-md max-w-xs"><div class="text-on-surface font-medium leading-tight">${AM.esc(d.main)}</div><div class="text-label-micro font-label-micro text-outline mt-0.5">${AM.esc(d.sub)} · reading #${a.source_telemetry_id}</div></td>
+      <td class="px-space-md py-space-md">${source}</td>
+      <td class="px-space-md py-space-md"><div class="inline-flex items-center gap-1 ${statusCls}"><span class="material-symbols-outlined text-[16px]">${statusIcon}</span><span>${statusText}</span></div></td>
+      <td class="px-space-md py-space-md text-right"><div class="flex items-center justify-end gap-space-xs">${ackBtn}
+        <button class="px-space-sm py-1 rounded bg-surface-container-high text-on-surface hover:text-secondary hover:bg-surface-bright font-headline-sm text-label-micro uppercase tracking-wider transition-all" onclick="inspectAlert(${a.id})">Details</button></div></td>
+    </tr>`;
+}
+
+function applySeverityFilter(sev) {
+  view.severity = sev;
+  document.querySelectorAll(".sev-pill").forEach((pill) => {
+    const color = { all: "text-on-surface", critical: "text-error", warning: "text-secondary", info: "text-tertiary" }[pill.dataset.sev];
+    pill.className = `sev-pill px-space-xs py-1 rounded text-label-code font-label-code uppercase flex-1 text-center ${color} ${pill.dataset.sev === sev ? "bg-surface" : "hover:bg-surface/50"}`;
+  });
+  renderAlerts();
+}
+
+function resetFilters() {
+  $("sourceFilter").value = "all";
+  $("statusFilter").value = "all";
+  applySeverityFilter("all");
+  loadAlerts();
+}
+
+async function handleAcknowledge(button, id) {
+  button.disabled = true;
+  button.textContent = "Saving…";
+  try {
+    await AM.api.acknowledge(id);
+    AM.toast("Alert Acknowledged", `Alert #${id} marked as acknowledged.`);
+  } catch (err) {
+    AM.toast("Acknowledge failed", err.message, err.status === 409 ? "warning" : "error");
+  }
+  await Promise.all([loadAlerts(), loadCounts()]);
+}
+
+const DRAWER_SOURCE = { ml: "ML DETECTOR", event: "VEHICLE EVENT" };
+
+async function inspectAlert(id) {
+  const a = view.alerts.find((x) => x.id === id);
+  if (!a) return;
+  view.current = a;
+  const info = AM.alertInfo(a.alert_type);
+  const ev = a.evidence;
+  $("drawerTitle").textContent = info.label;
+  $("drawerCode").textContent = `#${a.id} · ${DRAWER_SOURCE[a.origin] || "RULE ENGINE"} · ${a.status.toUpperCase()}`;
+  $("drawerIcon").textContent = info.icon;
+  $("drawerDirective").textContent = info.action;
+  $("drawerSource").textContent = info.page ? `Source: automind_demo_care_guide.pdf, p.${info.page}` : "";
+
+  const lines = [];
+  if (a.origin === "event") {
+    const prev = ev.previous ? `${ev.previous.rpm} rpm, ${ev.previous.speed_kmh} km/h` : "none (first reading)";
+    $("drawerDevLabel").textContent = "Vehicle Event";
+    $("drawerDev").textContent = `${ev.value} ${ev.unit}`;
+    $("drawerDevSub").textContent = `${AM.FIELD_LABELS[ev.field] || ev.field} ${ev.condition}`;
+    lines.push(ev.description);
+    lines.push(`Previous reading: ${prev}`);
+  } else if (a.origin === "ml") {
+    const over = ev.anomaly_score - ev.threshold;
+    $("drawerDevLabel").textContent = "Pattern Score vs Threshold";
+    $("drawerDev").textContent = `${over >= 0 ? "+" : ""}${over.toFixed(3)}`;
+    $("drawerDevSub").textContent = `score ${ev.anomaly_score.toFixed(3)} / threshold ${ev.threshold.toFixed(3)}`;
+    lines.push(`Flagged by: ${(ev.flagged_by || []).join(" + ") || "—"}`);
+    (ev.envelope_violations || []).forEach((v) => lines.push(`Outside normal range: ${AM.FIELD_LABELS[v.feature] || v.feature} ${v.value} (normal ${v.normal_min} – ${v.normal_max})`));
+    (ev.top_deviations || []).forEach((d) => lines.push(`${AM.FIELD_LABELS[d.feature] || d.feature}: ${d.value} (normal mean ${d.normal_mean}, z=${d.z_score})`));
+    lines.push(ev.note);
+  } else {
+    const diff = ev.value - ev.warning_threshold;
+    $("drawerDevLabel").textContent = "Deviation from Warning Threshold";
+    $("drawerDev").textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(1)} ${ev.unit}`;
+    $("drawerDevSub").textContent = `value ${ev.value} / warning ${ev.warning_threshold} / critical ${ev.critical_threshold}`;
+    lines.push(`Rule: ${AM.FIELD_LABELS[ev.field] || ev.field} ${ev.condition}`);
+    lines.push(`Recorded value: ${ev.value} ${ev.unit}`);
+    if (ev.escalated_from) lines.push(`Escalated from ${ev.escalated_from} by reading #${ev.escalated_by_telemetry_id}`);
+  }
+  lines.push(`Triggered by reading #${a.source_telemetry_id} at ${AM.dateTime(a.timestamp)} UTC`);
+  if (a.acknowledged_at) lines.push(`Acknowledged ${AM.dateTime(a.acknowledged_at)} UTC`);
+  if (a.resolved_at) lines.push(`Resolved ${AM.dateTime(a.resolved_at)} UTC`);
+  $("drawerEvidence").innerHTML = lines.map((l) => `<div>${AM.esc(l)}</div>`).join("");
+
+  $("inspectorDrawer").classList.remove("hidden");
+  $("inspectorDrawer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  drawSparkline(a);
+}
+
+async function drawSparkline(a) {
+  const svg = $("drawerSpark");
+  svg.innerHTML = "";
+  const field = a.origin === "ml" ? "anomaly_score" : a.evidence.field;
+  // Events have no threshold; the dashed line marks 0 (ignition off / standing still).
+  const threshold = a.origin === "ml" ? a.evidence.threshold
+    : a.origin === "event" ? 0 : a.evidence.warning_threshold;
+  try {
+    const res = await AM.api.telemetry({ after_id: Math.max(0, a.source_telemetry_id - 31),
+                                         before_id: a.source_telemetry_id + 30, limit: 61 });
+    const pts = res.items.filter((r) => r[field] !== null);
+    if (pts.length < 2) { $("drawerSparkLabel").textContent = "Not enough readings around this alert to plot."; return; }
+    const values = pts.map((r) => r[field]).concat([threshold]);
+    const lo = Math.min(...values), hi = Math.max(...values), span = hi - lo || 1;
+    const y = (v) => 36 - ((v - lo) / span) * 32;
+    const x = (i) => (i / (pts.length - 1)) * 200;
+    const path = pts.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(r[field]).toFixed(1)}`).join(" ");
+    const markIdx = pts.findIndex((r) => r.id === a.source_telemetry_id);
+    svg.innerHTML = `
+      <path d="${path}" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+      <line stroke="#e9c178" stroke-dasharray="3 3" stroke-width="1" x1="0" x2="200" y1="${y(threshold).toFixed(1)}" y2="${y(threshold).toFixed(1)}"></line>
+      ${markIdx >= 0 ? `<circle cx="${x(markIdx).toFixed(1)}" cy="${y(pts[markIdx][field]).toFixed(1)}" r="3" fill="#ffb4ab"></circle>` : ""}`;
+    $("drawerSparkLabel").textContent = `${AM.FIELD_LABELS[field] || "Anomaly score"} for readings #${pts[0].id}–#${pts[pts.length - 1].id} · dashed = threshold · dot = trigger`;
+  } catch (err) {
+    $("drawerSparkLabel").textContent = `Could not load readings: ${err.message}`;
+  }
+}
+
+function askAboutCurrent() {
+  if (!view.current) return;
+  const label = AM.alertInfo(view.current.alert_type).label.toLowerCase();
+  const q = `Why is there a ${label} alert and what should I do?`;
+  location.href = `dashboard.html?ask=${encodeURIComponent(q)}#assistant`;
+}
+
+function exportAlerts() {
+  AM.downloadCsv(`${AM.cfg.vehicle_code}_alerts.csv`, view.alerts.map((a) => ({
+    id: a.id, timestamp: a.timestamp, alert_type: a.alert_type, severity: a.severity,
+    origin: a.origin, status: a.status, source_telemetry_id: a.source_telemetry_id,
+    evidence: a.evidence, acknowledged_at: a.acknowledged_at, resolved_at: a.resolved_at,
+  })));
+}
+
+async function loadMaintenance() {
+  try {
+    const res = await AM.api.maintenance();
+    view.records = res.items;
+    $("h-maint-total").textContent = res.count;
+    renderMaintenance();
+  } catch (err) {
+    $("maintenanceLogBody").innerHTML = `<tr><td class="px-space-sm py-space-sm text-error" colspan="5">${AM.esc(err.message)}</td></tr>`;
+  }
+}
+
+function renderMaintenance(highlightId) {
+  const body = $("maintenanceLogBody");
+  if (!view.records.length) {
+    body.innerHTML = '<tr><td class="px-space-sm py-space-sm text-outline" colspan="5">No service records yet. Add the first one with the form.</td></tr>';
+    return;
+  }
+  body.innerHTML = view.records.map((r, i) => `
+    <tr class="${r.id === highlightId ? "bg-surface-container-high border-l-2 border-primary-container" : i % 2 ? "bg-surface-container" : "bg-surface-container-low"} hover:bg-surface-container-high transition-colors">
+      <td class="px-space-sm py-space-sm font-telemetry-data text-on-surface font-semibold whitespace-nowrap">${AM.esc(r.service_date)}</td>
+      <td class="px-space-sm py-space-sm font-telemetry-data text-secondary whitespace-nowrap">${AM.num(r.odometer_km)} km</td>
+      <td class="px-space-sm py-space-sm whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface text-label-micro uppercase font-bold">${AM.esc(r.service_type)}</span></td>
+      <td class="px-space-sm py-space-sm text-on-surface-variant whitespace-nowrap">${AM.esc(r.technician || "—")}</td>
+      <td class="px-space-sm py-space-sm text-body-sm font-body-sm text-on-surface">${AM.esc(r.notes || "")}</td>
+    </tr>`).join("");
+}
+
+function feedback(kind, text) {
+  const el = $("maintFeedback");
+  el.className = `p-space-sm rounded font-label-code text-label-code flex items-center gap-space-xs ${kind === "ok" ? "bg-tertiary-container/30 text-tertiary" : "bg-error-container/40 text-on-error-container"}`;
+  el.innerHTML = `<span class="material-symbols-outlined text-[16px]">${kind === "ok" ? "check_circle" : "error"}</span><span>${AM.esc(text)}</span>`;
+}
+
+async function handleMaintSubmit(event) {
+  event.preventDefault();
+  const odo = $("inputOdo").value.trim();
+  const record = {
+    service_date: $("inputDate").value,
+    odometer_km: odo === "" ? null : Number(odo),
+    service_type: $("inputCategory").value,
+    technician: $("inputTech").value.trim() || null,
+    notes: $("inputNotes").value.trim() || null,
+  };
+  const btn = $("submitMaintBtn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span> Saving...';
+  try {
+    // The server is the source of truth for validation; its messages are shown as-is.
+    const saved = await AM.api.addMaintenance(record);
+    await loadMaintenance();
+    renderMaintenance(saved.id);
+    feedback("ok", `Saved: record #${saved.id} stored in SQLite.`);
+    AM.toast("Record Saved", `Service entry for ${saved.service_date} added.`);
+    $("inputNotes").value = "";
+  } catch (err) {
+    feedback("error", `Not saved: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">verified</span><span>Save Record</span>';
+  }
+}
+
+function clearMaintForm() {
+  $("maintForm").reset();
+  $("inputDate").value = new Date().toISOString().slice(0, 10);
+  $("maintFeedback").classList.add("hidden");
+}
+
+function exportMaintenance() {
+  AM.downloadCsv(`${AM.cfg.vehicle_code}_maintenance.csv`, view.records);
+}
+
+function loadAll() {
+  loadAlerts();
+  loadCounts();
+  loadMaintenance();
+}
+
+AM.whenReady(() => {
+  document.querySelectorAll(".sev-pill").forEach((p) => p.addEventListener("click", () => applySeverityFilter(p.dataset.sev)));
+  applySeverityFilter("all");
+  $("inputDate").value = new Date().toISOString().slice(0, 10);
+  $("inputDate").max = new Date().toISOString().slice(0, 10);
+  if (location.hash === "#maintenance") switchHistoryTab("maintenance");
+  loadAll();
+  setInterval(() => { loadAlerts(); loadCounts(); }, 10000);
+});
+</script>
+
+</body>
+</html>

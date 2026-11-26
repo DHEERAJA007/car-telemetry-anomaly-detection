@@ -1,0 +1,42 @@
+{
+  "count": 4,
+  "items": [
+    {
+      "id": 4,
+      "notes": "Battery resting voltage 12.6 V; charging voltage 14.2 V at idle. Battery OK.",
+      "odometer_km": 40960,
+      "service_date": "2026-08-27",
+      "service_type": "Battery test",
+      "technician": null,
+      "vehicle_id": 1
+    },
+    {
+      "id": 3,
+      "notes": "Coolant drained and refilled. Radiator hoses checked; minor wear on upper hose.",
+      "odometer_km": 37410,
+      "service_date": "2026-05-12",
+      "service_type": "Coolant flush",
+      "technician": null,
+      "vehicle_id": 1
+    },
+    {
+      "id": 2,
+      "notes": "Tyres rotated front to rear. Pressures set to 33 psi cold.",
+      "odometer_km": 33820,
+      "service_date": "2026-02-03",
+      "service_type": "Tyre rotation",
+      "technician": null,
+      "vehicle_id": 1
+    },
+    {
+      "id": 1,
+      "notes": "Engine oil and oil filter replaced. Air filter inspected. No faults found.",
+      "odometer_km": 30150,
+      "service_date": "2025-11-18",
+      "service_type": "Annual service",
+      "technician": null,
+      "vehicle_id": 1
+    }
+  ],
+  "vehicle_code": "AUTO-001"
+}

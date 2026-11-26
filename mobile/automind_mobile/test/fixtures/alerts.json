@@ -1,0 +1,76 @@
+{
+  "count": 2,
+  "items": [
+    {
+      "acknowledged_at": null,
+      "alert_type": "high_coolant_temp",
+      "evidence": {
+        "condition": "above 115 °C",
+        "critical_threshold": 115.0,
+        "field": "coolant_temp_c",
+        "unit": "°C",
+        "value": 118.5,
+        "warning_threshold": 105.0
+      },
+      "id": 2,
+      "origin": "rule",
+      "resolved_at": null,
+      "severity": "critical",
+      "source_telemetry_id": 3,
+      "status": "active",
+      "timestamp": "2026-10-28T09:29:12.298410+00:00",
+      "vehicle_id": 1
+    },
+    {
+      "acknowledged_at": null,
+      "alert_type": "ml_anomaly",
+      "evidence": {
+        "anomaly_score": 0.0698,
+        "envelope_violations": [
+          {
+            "feature": "rpm",
+            "normal_max": 3586.5,
+            "normal_min": 265.24,
+            "value": 5200.0
+          }
+        ],
+        "flagged_by": [
+          "pattern",
+          "envelope"
+        ],
+        "note": "ML flags unusual sensor patterns relative to normal training data. It is not a diagnosis of a specific fault.",
+        "threshold": 0.0663,
+        "top_deviations": [
+          {
+            "feature": "rpm",
+            "normal_mean": 1649.87,
+            "value": 5200.0,
+            "z_score": 5.24
+          },
+          {
+            "feature": "rpm_per_kmh",
+            "normal_mean": 62.15,
+            "value": 173.33,
+            "z_score": 2.13
+          },
+          {
+            "feature": "speed_kmh",
+            "normal_mean": 47.85,
+            "value": 25.0,
+            "z_score": -0.55
+          }
+        ]
+      },
+      "id": 1,
+      "origin": "ml",
+      "resolved_at": null,
+      "severity": "warning",
+      "source_telemetry_id": 2,
+      "status": "active",
+      "timestamp": "2026-10-28T09:29:12.284142+00:00",
+      "vehicle_id": 1
+    }
+  ],
+  "total": 2,
+  "vehicle_code": "AUTO-001"
+}

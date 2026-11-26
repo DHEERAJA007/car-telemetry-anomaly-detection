@@ -1,0 +1,33 @@
+{
+  "answer": "From the documents:\n[1] Never open the coolant reservoir or radiator cap while the engine is hot. Check the coolant level when the engine is cold and look for puddles or wet hoses. (automind_demo_care_guide.pdf, p.1)\n[2] Engine cooling system The engine normally runs with a coolant temperature between 85 and 100 degrees Celsius once warm. If the coolant temperature rises above 105 degrees Celsius, reduce load on the engine: slow down, avoid steep climbs and switch off the air conditioning. (automind_demo_care_guide.pdf, p.1)",
+  "latest_telemetry": null,
+  "maintenance_records": [],
+  "mode": "retrieval_only",
+  "notice": "Retrieval-only mode: no language model is configured, so this answer quotes retrieved document passages and stored records directly. It does not generate new reasoning or a diagnosis.",
+  "open_alerts": [],
+  "question": "What should I do if the coolant temperature is too high?",
+  "retrieval": {
+    "below_threshold": 2,
+    "min_score": 0.35,
+    "top_k": 4
+  },
+  "sources": [
+    {
+      "chunk_id": 1,
+      "excerpt": "Above 115 degrees Celsius, stop the vehicle safely as soon as possible and switch off the engine. Never open the coolant reservoir or radiator cap while the engine is hot. Pressurised coolant can cause serious burns. Wait at least 30 minutes for the engine to cool. Common causes of overheating include a low coolant level, a leaking hose, a failed radiator fan, a stuck thermostat or a blocked radiator. Check the coolant level when the engine is cold and look for puddles or wet hoses. Replace the coolant every 4 years or 60,000 km, whichever comes first, using the coolant type specified for the vehicle.",
+      "page": 1,
+      "score": 0.6447,
+      "source": "automind_demo_care_guide.pdf"
+    },
+    {
+      "chunk_id": 0,
+      "excerpt": "AutoMind Demo Vehicle Care Guide Illustrative reference written for the AutoMind AI student prototype. Not a manufacturer manual. Always follow the official handbook for a real vehicle. 1. Engine cooling system The engine normally runs with a coolant temperature between 85 and 100 degrees Celsius once warm. A cold engine starts near ambient temperature and warms up over the first few minutes of driving. If the coolant temperature rises above 105 degrees Celsius, reduce load on the engine: slow down, avoid steep climbs and switch off the air conditioning. Above 115 degrees Celsius, stop the vehicle safely as soon as possible and switch off the engine.",
+      "page": 1,
+      "score": 0.431,
+      "source": "automind_demo_care_guide.pdf"
+    }
+  ],
+  "sufficient_evidence": true,
+  "vehicle_code": "AUTO-001",
+  "warnings": []
+}

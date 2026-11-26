@@ -1,0 +1,23 @@
+# Core backend
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+python-dotenv==1.0.0
+
+# Machine learning
+pandas==2.3.0
+numpy==2.2.6
+scikit-learn==1.7.1
+joblib==1.5.1
+
+# Retrieval-augmented assistant
+pypdf==6.21.2
+sentence-transformers==5.5.1
+faiss-cpu==1.13.2
+
+# Testing
+pytest==8.2.2
+
+# Optional
+# anthropic          # LLM answers when ANTHROPIC_API_KEY is set
+# reportlab==4.2.2   # only for rag/build_demo_manual.py
+# Flask-SocketIO     # live updates, if added later

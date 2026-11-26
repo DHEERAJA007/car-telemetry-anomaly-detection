@@ -1,0 +1,25 @@
+name: automind_mobile
+description: AutoMind AI companion app — telemetry, alerts, maintenance and a RAG diagnostic assistant for the AUTO-001 virtual vehicle.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  # Flutter 3.27+ / Dart 3.6+ (uses Color.withValues and CardThemeData).
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  http: ^1.2.2
+  intl: ^0.19.0
+  fl_chart: ^0.69.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
